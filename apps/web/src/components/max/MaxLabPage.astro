@@ -51,6 +51,11 @@ const species = [
   { id: 'inteleon', signature: 'Water' },
   { id: 'blastoise', signature: 'Water' },
   { id: 'gengar', signature: 'Ghost' },
+  { id: 'blissey' },
+  { id: 'metagross' },
+  { id: 'excadrill' },
+  { id: 'machamp' },
+  { id: 'lapras', signature: 'Ice' },
 ] satisfies Array<{ id: string; signature?: PokemonType }>;
 const roster: PlannerPokemon[] = species.map(({ id, signature }) => {
   const pokemon = POKEMON_MAP[id];

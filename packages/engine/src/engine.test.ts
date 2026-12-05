@@ -115,26 +115,18 @@ describe('Mega boost', () => {
     expect(getMegaMultiplier('FIGHTING', p('machamp'), 1)).toBe(1);
   });
 
-  it('Megas boost their own attacks automatically', () => {
-    expect(getMegaMultiplier('GHOST', p('gengar_mega'))).toBe(1.3);
-    expect(getMegaMultiplier('POISON', p('gengar_mega'))).toBe(1.3);
-    expect(getMegaMultiplier('FIGHTING', p('gengar_mega'))).toBe(1.1);
-  });
-
-  it('Primals boost their fixed type sets', () => {
-    expect(getMegaMultiplier('ELECTRIC', p('kyogre_primal'))).toBe(1.3);
-    expect(getMegaMultiplier('GRASS', p('groudon_primal'))).toBe(1.3);
-    expect(getMegaMultiplier('PSYCHIC', p('rayquaza_mega'))).toBe(1.3);
-    expect(getMegaMultiplier('ICE', p('kyogre_primal'))).toBe(1.1);
+  it('Megas and Primals never self-boost without an ally Mega', () => {
+    expect(getMegaMultiplier('GHOST', p('gengar_mega'))).toBe(1);
+    expect(getMegaMultiplier('POISON', p('gengar_mega'))).toBe(1);
+    expect(getMegaMultiplier('ELECTRIC', p('kyogre_primal'))).toBe(1);
+    expect(getMegaMultiplier('GRASS', p('groudon_primal'))).toBe(1);
+    expect(getMegaMultiplier('PSYCHIC', p('rayquaza_mega'))).toBe(1);
   });
 
   it('an ally Mega adds the boost the player picked', () => {
     expect(getMegaMultiplier('FIGHTING', p('machamp'), 1.1)).toBe(1.1);
     expect(getMegaMultiplier('FIGHTING', p('machamp'), 1.3)).toBe(1.3);
-  });
-
-  it('boosts do not stack: the best one applies', () => {
-    expect(getMegaMultiplier('GHOST', p('gengar_mega'), 1.1)).toBe(1.3);
+    expect(getMegaMultiplier('GHOST', p('gengar_mega'), 1.1)).toBe(1.1);
     expect(getMegaMultiplier('FIGHTING', p('gengar_mega'), 1.3)).toBe(1.3);
   });
 
@@ -150,7 +142,7 @@ describe('Mega boost', () => {
     expect(r.fastDmg).toBe(25);
   });
 
-  it('top counters apply the self-boost to Mega attackers', () => {
+  it('top counters do not apply false self-boost to Mega attackers', () => {
     const config = machampVsTyranitar();
     const filters = {
       includeShadow: false,
@@ -159,7 +151,7 @@ describe('Mega boost', () => {
       includeElite: true,
       includeUnreleased: false,
     };
-    const list = rankTopCounters(config, filters, 'dps', 40, 2000);
+    const list = rankTopCounters(config, filters, 'edps', 40, 2000);
     const lucario = list.find((e) => e.pokemon.id === 'lucario_mega')!;
     expect(lucario).toBeDefined();
     const direct = calculateRaidBattle({
@@ -168,8 +160,8 @@ describe('Mega boost', () => {
       atkFastId: lucario.fastMove.id,
       atkChargedId: lucario.chargedMove.id,
     })!;
-    expect(direct.fastMega).toBe(1.3);
-    expect(lucario.dps).toBeCloseTo(direct.dps, 10);
+    expect(direct.fastMega).toBe(1);
+    expect(lucario.edps).toBeCloseTo(direct.edps, 10);
   });
 });
 

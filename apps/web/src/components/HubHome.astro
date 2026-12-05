@@ -1,7 +1,7 @@
 ---
 import { getPokemonSpriteUrls } from '@raid-lab/data';
 import snapshot from '@raid-lab/data/live-events.json';
-import { recommendMegaForCandyXl, resolveRaidBossName, type Pokemon } from '@raid-lab/engine';
+import { buildWeeklyActionPlan, recommendMegaForCandyXl, resolveRaidBossName, type PassVerdict, type Pokemon } from '@raid-lab/engine';
 import { localizePokemonName, TRANSLATIONS } from '@raid-lab/i18n';
 import { TYPE_META, TypeInlineList } from '@raid-lab/ui';
 import PortalFooter from './PortalFooter.astro';
@@ -71,6 +71,21 @@ const featuredBosses = resolvedRaids
 
 const activeBossPokemon = resolvedRaids.map((r) => r.resolved.pokemon).filter((pok): pok is Pokemon => pok !== null);
 const topMegaRec = recommendMegaForCandyXl(activeBossPokemon, 1)[0];
+const weeklyPlan = buildWeeklyActionPlan(
+  featuredBosses.map((b) => ({
+    pokemon: b.resolved.pokemon!,
+    raidTierCode: b.resolved.raidTierCode,
+    isShadow: b.resolved.isShadow,
+  })),
+  locale
+);
+const verdictByBossId = new Map(weeklyPlan.bosses.map((b) => [b.pokemon.id, b.passVerdict]));
+const verdictStyle: Record<PassVerdict, string> = {
+  premium: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/30',
+  free_daily: 'bg-sky-500/15 text-sky-800 dark:text-sky-300 border-sky-500/30',
+  dex_only: 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/25',
+};
+const w = t.weekly;
 ---
 
 <div class="min-h-screen flex flex-col">
@@ -117,10 +132,10 @@ const topMegaRec = recommendMegaForCandyXl(activeBossPokemon, 1)[0];
               {p.ctaDex}
             </a>
             <a
-              href={typesHref}
+              href={`/${locale}/roi`}
               class="glass-control inline-flex items-center px-5 py-3 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-white/80 dark:hover:bg-white/10"
             >
-              {p.ctaTypes}
+              {t.roi.navRoiBox}
             </a>
             <a
               href={toolsHref}
@@ -191,6 +206,7 @@ const topMegaRec = recommendMegaForCandyXl(activeBossPokemon, 1)[0];
             {featuredBosses.map((boss) => {
               const pok = boss.resolved.pokemon!;
               const typeColor = TYPE_META[pok.types[0]]?.color ?? '#0284c7';
+              const verdict = verdictByBossId.get(pok.id) ?? 'free_daily';
               return (
                 <a
                   href={boss.simHref}
@@ -217,11 +233,35 @@ const topMegaRec = recommendMegaForCandyXl(activeBossPokemon, 1)[0];
                         · {e.simulateBoss}
                       </span>
                     </div>
+                    <span
+                      class={`mt-1.5 inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ${verdictStyle[verdict]}`}
+                    >
+                      {w.passVerdicts[verdict]}
+                    </span>
                   </div>
                 </a>
               );
             })}
           </div>
+
+          {weeklyPlan.weeklySearchString && (
+            <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between rounded-[16px] border border-sky-500/25 bg-sky-500/8 p-3.5">
+              <div class="min-w-0 space-y-1">
+                <div class="text-xs font-bold text-slate-800 dark:text-slate-100">{w.searchStringTitle}</div>
+                <code class="block truncate font-mono text-xs text-sky-800 dark:text-sky-300">
+                  {weeklyPlan.weeklySearchString}
+                </code>
+              </div>
+              <button
+                type="button"
+                data-copy-text={weeklyPlan.weeklySearchString}
+                data-copied-label={w.copiedStringBtn}
+                class="shrink-0 rounded-[12px] bg-sky-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-sky-800 transition-colors"
+              >
+                {w.copyStringBtn}
+              </button>
+            </div>
+          )}
         </section>
       )
     }

@@ -18,7 +18,7 @@ const TEAM_KEY = 'raidlab_saved_team_v1';
 const HASH_PARAM = 's';
 const MAX_HASH_LENGTH = 4096;
 const ALLOWED_FRIENDSHIP = [1, 1.03, 1.05, 1.07, 1.1, 1.12] as const;
-const ALLOWED_PARTY_POWER = [1, 4 / 3, 1.5, 2] as const;
+const ALLOWED_PARTY_POWER = [1, 2, 3, 4] as const;
 const ALLOWED_ADVENTURE: readonly AdventureEffect[] = ['none', 'blade', 'bash'];
 const ALLOWED_DODGE = [1, 0.25] as const;
 
@@ -78,7 +78,9 @@ export function sanitizeConfig(input: unknown, defaults: BattleConfig): BattleCo
   if (!(MEGA_ALLY_BOOSTS as readonly number[]).includes(out.megaAllyBoost)) out.megaAllyBoost = defaults.megaAllyBoost;
   const matchedFriendship = ALLOWED_FRIENDSHIP.find((v) => Math.abs(v - out.friendship) < 1e-6);
   out.friendship = matchedFriendship ?? defaults.friendship;
-  const matchedParty = ALLOWED_PARTY_POWER.find((v) => Math.abs(v - out.partyPower) < 1e-6);
+  const rawParty = out.partyPower;
+  const migratedParty = Math.abs(rawParty - 4 / 3) < 1e-4 ? 2 : Math.abs(rawParty - 1.5) < 1e-4 ? 3 : rawParty;
+  const matchedParty = ALLOWED_PARTY_POWER.find((v) => Math.abs(v - migratedParty) < 1e-6);
   out.partyPower = matchedParty ?? defaults.partyPower;
   if (!ALLOWED_ADVENTURE.includes(out.adventureEffect)) out.adventureEffect = defaults.adventureEffect;
   if (!(ALLOWED_DODGE as readonly number[]).includes(out.dodgeBoss)) out.dodgeBoss = defaults.dodgeBoss;

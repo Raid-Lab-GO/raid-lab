@@ -1,4 +1,10 @@
 import { eventsStringsEN } from './events/strings.en';
+import { raidV2StringsEN } from './raidV2/strings.en';
+import { lobbyStringsEN } from './lobby/strings.en';
+import { dexDetailStringsEN } from './dexDetail/strings.en';
+import { roiStringsEN } from './roi/strings.en';
+import { maxStudioStringsEN } from './maxStudio/strings.en';
+import { weeklyStringsEN } from './weekly/strings.en';
 // English UI strings. Keep the keys in step with strings.pt.ts.
 import type { WeatherCondition } from '@raid-lab/engine/types';
 
@@ -456,37 +462,10 @@ export const EN_STRINGS = {
     commandCenterAllEvents: 'View full schedule & all raid tiers →',
   },
   ...eventsStringsEN,
-  dexDetail: {
-    cpLv15: 'Research (Lv. 15)',
-    cpLv20: 'Raid / Egg (Lv. 20)',
-    cpLv25: 'Weather Raid (Lv. 25)',
-    cpLv30: 'Wild Max (Lv. 30)',
-    cpLv35: 'Weather Wild (Lv. 35)',
-    cpLv40: 'Level 40',
-    cpLv50: 'Level 50',
-    simAttacker: 'Simulate as Attacker',
-    simBoss: 'Simulate as Boss',
-    baseStatsTitle: 'Base Stats',
-    statAttack: 'Attack',
-    statDefense: 'Defense',
-    statStamina: 'Stamina (HP)',
-    maxCpTitle: 'Max CP Table (100% IV)',
-    contextCol: 'Context',
-    matchupsTitle: 'Weaknesses & Resistances',
-    doubleWeak: 'Double Weak (2.56×)',
-    singleWeak: 'Weak (1.6×)',
-    singleResist: 'Resists (0.625×)',
-    doubleResist: 'Double Resists (0.39×)',
-    fastMovesTitle: 'Fast Attacks',
-    chargedMovesTitle: 'Charged Attacks',
-    legacyBadge: 'Legacy',
-    evolutionChainTitle: 'Evolution Chain',
-    stageLabel: (n: number) => `Stage ${n}`,
-    candyCost: (n: number) => `${n} Candy`,
-    tradeFreeLabel: 'Trade: 0 Candy',
-    alternateFormsTitle: 'Regional & Alternate Forms',
-    megaFormsTitle: 'Mega & Primal Transformations',
-    shadowVariantsTitle: 'Shadow Variant',
-    currentEntryBadge: 'Current',
-  },
+  ...raidV2StringsEN,
+  ...lobbyStringsEN,
+  ...dexDetailStringsEN,
+  ...roiStringsEN,
+  ...maxStudioStringsEN,
+  ...weeklyStringsEN,
 } as const;

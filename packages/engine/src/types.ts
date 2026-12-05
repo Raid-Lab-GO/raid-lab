@@ -24,8 +24,9 @@ export interface BattleConfig {
   customHp: number;
   weather: WeatherCondition;
   friendship: number;
-  /** Boost from a Mega ally in the raid: 1 (none), 1.1 or 1.3. Megas boost themselves automatically. */
+  /** Boost from a Mega ally in the raid: 1 (none), 1.1 or 1.3. Megas do not boost themselves. */
   megaAllyBoost: number;
+  /** Party Power player count: 1 (off), 2 (duo), 3 (trio), or 4 (quad). */
   partyPower: number;
   adventureEffect: AdventureEffect;
   /** 1 = no dodging; 0.25 = dodge every boss charged move (75% less damage, costs time). */
@@ -77,6 +78,10 @@ export interface CalculationResult {
   cycleDmg: number;
   cycleTime: number;
   dps: number;
+  /** Calibrated effective DPS including expected death energy loss and 2.5s average swap/relobby downtime per life. */
+  edps: number;
+  /** Effective average charged-move multiplier from Party Power (1..2). */
+  effectivePartyMult: number;
   bossDps: number;
   ttf: number;
   tdo: number;
@@ -106,6 +111,7 @@ export interface MovesetRankEntry {
   fastMove: Move;
   chargedMove: Move;
   dps: number;
+  edps: number;
   tdo: number;
   timeToWin: number;
   canSolo: boolean;
@@ -115,6 +121,8 @@ export interface MovesetRankEntry {
   chargedSTAB: number;
   usesElite: boolean;
   isCurrent: boolean;
+  /** True when active Party Power (2-4 players) changed the optimal moveset compared to solo play. */
+  partyPowerShifted?: boolean;
 }
 
 export interface ComparisonSnapshot {
@@ -124,7 +132,7 @@ export interface ComparisonSnapshot {
   result: CalculationResult;
 }
 
-export type TopCounterSort = 'dps' | 'tdo' | 'er';
+export type TopCounterSort = 'edps' | 'dps' | 'tdo' | 'er';
 
 export interface TopCounterFilters {
   includeMega: boolean;
@@ -144,6 +152,7 @@ export interface TopCounterEntry {
   usesElite: boolean;
   attackerCp: number;
   dps: number;
+  edps: number;
   tdo: number;
   er: number;
   timeToWin: number;
@@ -154,6 +163,8 @@ export interface TopCounterEntry {
   chargedEff: number;
   fastSTAB: number;
   chargedSTAB: number;
+  /** True when active Party Power (2-4 players) changed this counter's optimal moveset compared to solo play. */
+  partyPowerShifted?: boolean;
 }
 
 export interface SavedTeamPokemon {

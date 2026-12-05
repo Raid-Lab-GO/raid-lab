@@ -34,6 +34,13 @@ export function buildWeeklyDigest(snapshot, now) {
     .filter((event) => calendarTime(event.start) < end && calendarTime(event.end) > start)
     .sort((a, b) => calendarTime(a.start) - calendarTime(b.start) || a.id.localeCompare(b.id, 'en'));
 
+  const raidLines = Array.isArray(snapshot.raids)
+    ? snapshot.raids
+        .filter((r) => /5-Star|Mega/i.test(r.tier || ''))
+        .slice(0, 8)
+        .map((r) => `- **${linkLabel(r.name)}** (${linkLabel(r.tier)})`)
+    : [];
+
   return [
     '# Raid Lab weekly digest',
     '',
@@ -42,6 +49,7 @@ export function buildWeeklyDigest(snapshot, now) {
     '## Pokémon GO events',
     '',
     ...(events.length ? events.map(eventLine) : ['No dated events in the snapshot overlap this window.']),
+    ...(raidLines.length ? ['', '## Active Raid Rotation', '', ...raidLines] : []),
     '',
     `Source snapshot updated ${snapshot.updatedAt}. Confirm timings and availability against each linked event before publication.`,
     '',

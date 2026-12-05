@@ -28,7 +28,16 @@ function selectedBossMoveset(config: BattleConfig): BossMoveset | null {
 const erOf = (dps: number, tdo: number) => Math.pow(Math.max(0, dps * dps * dps * tdo), 0.25);
 
 function bossPressureFor(att: AttackerContext, boss: BossMoveset, ctx: MatchupContext): BossPressure {
-  return bossPressure(ctx.bossAtk, att.defStat, att.pokemon.types, boss.fast, boss.charged, ctx.weather, ctx.dodging);
+  return bossPressure(
+    ctx.bossAtk,
+    att.defStat,
+    att.pokemon.types,
+    boss.fast,
+    boss.charged,
+    ctx.weather,
+    ctx.dodging,
+    ctx.defTypes
+  );
 }
 
 export function rankAttackerMovesets(config: BattleConfig): MovesetRankEntry[] {
@@ -62,6 +71,7 @@ export function rankAttackerMovesets(config: BattleConfig): MovesetRankEntry[] {
         fastMove: fast,
         chargedMove: charged,
         dps: ev.dps,
+        edps: ev.edps,
         tdo: ev.tdo,
         timeToWin: solo.fightTime,
         canSolo: solo.total <= tier.timer,
@@ -75,7 +85,26 @@ export function rankAttackerMovesets(config: BattleConfig): MovesetRankEntry[] {
     }
   }
 
-  return entries.sort((a, b) => b.dps - a.dps);
+  entries.sort((a, b) => b.edps - a.edps);
+  if (ctx.partyPower > 1 && entries.length > 0) {
+    const soloCtx = { ...ctx, partyPower: 1 };
+    let soloBestId = '';
+    let soloBestEdps = -1;
+    for (const fast of fastList) {
+      for (const charged of chargedList) {
+        const ev = evaluate(att, fast, charged, boss.fast, boss.charged, soloCtx, pressure);
+        if (ev.edps > soloBestEdps) {
+          soloBestEdps = ev.edps;
+          soloBestId = `${fast.id}:${charged.id}`;
+        }
+      }
+    }
+    const top = entries[0];
+    if (`${top.fastMove.id}:${top.chargedMove.id}` !== soloBestId) {
+      top.partyPowerShifted = true;
+    }
+  }
+  return entries;
 }
 
 export function rankTopCounters(
@@ -120,7 +149,7 @@ export function rankTopCounters(
       for (const chargedMove of chargedMoves) {
         const ev = evaluate(att, fastMove, chargedMove, boss.fast, boss.charged, ctx, pressure);
         const er = erOf(ev.dps, ev.tdo);
-        const score = sortBy === 'dps' ? ev.dps : sortBy === 'tdo' ? ev.tdo : er;
+        const score = sortBy === 'edps' ? ev.edps : sortBy === 'dps' ? ev.dps : sortBy === 'tdo' ? ev.tdo : er;
         if (score <= bestScore) continue;
         bestScore = score;
         best = {
@@ -131,6 +160,7 @@ export function rankTopCounters(
           usesElite: isEliteMove(p, fastMove.id) || isEliteMove(p, chargedMove.id),
           attackerCp: computeCp(p, counterLevel, 15, 15, 15),
           dps: ev.dps,
+          edps: ev.edps,
           tdo: ev.tdo,
           er,
           timeToWin: 0,
@@ -145,6 +175,25 @@ export function rankTopCounters(
       }
     }
     if (best) {
+      if (ctx.partyPower > 1 && fastMoves.length * chargedMoves.length > 1) {
+        const soloCtx = { ...ctx, partyPower: 1 };
+        let soloBestKey = '';
+        let soloBestScore = -1;
+        for (const fm of fastMoves) {
+          for (const cm of chargedMoves) {
+            const ev = evaluate(att, fm, cm, boss.fast, boss.charged, soloCtx, pressure);
+            const er = erOf(ev.dps, ev.tdo);
+            const s = sortBy === 'edps' ? ev.edps : sortBy === 'dps' ? ev.dps : sortBy === 'tdo' ? ev.tdo : er;
+            if (s > soloBestScore) {
+              soloBestScore = s;
+              soloBestKey = `${fm.id}:${cm.id}`;
+            }
+          }
+        }
+        if (`${best.fastMove.id}:${best.chargedMove.id}` !== soloBestKey) {
+          best.partyPowerShifted = true;
+        }
+      }
       const solo = soloTimeline(tier.hp, best.dps, best.tdo);
       best.timeToWin = solo.fightTime;
       best.totalTimeWithRelobby = solo.total;
@@ -155,6 +204,7 @@ export function rankTopCounters(
   }
 
   results.sort((a, b) => {
+    if (sortBy === 'edps') return b.edps - a.edps;
     if (sortBy === 'dps') return b.dps - a.dps;
     if (sortBy === 'tdo') return b.tdo - a.tdo;
     return b.er - a.er;

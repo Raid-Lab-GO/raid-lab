@@ -16,21 +16,31 @@ Snapshot updated on 2026-11-30 (aligned with `docs/PROJECT.md` and `docs/DECISIO
 - **Phase 3 maintenance:** Recheck historical Max Battle boss presets when encounters recur. The solo scenario uses explicit assumptions and does not model group battles.
 - **Phase 4 maintenance:** Review the weekly digest draft PR generated every Monday after refreshing the event snapshot.
 
-## Upcoming Phases (100% Static / Zero-Backend `P1` Decision-Copilot Track)
+## Upcoming Phases (Strategic Pivot — 100% Static / Zero-Backend `P1` Tactical Planner)
 
-- **Phase 5 (Pokémon Visual Overhaul, Connected Pokédex & Daily Command Center):**
-  - **Pokémon-Authentic Visual Art Direction & High-Res Sprites Everywhere:** Evolve the generic frosted-glass surfaces into a Pokémon-authentic visual identity (Pokédex numbers `#0001`, elemental type backdrops, Poké Ball watermarks, tactile battle HUD headers, and high-resolution artwork/sprites across 100% of species references, including active Raid Rotation bosses, Max Lab pickers, and Tools).
-  - **Connected Pokédex (`/dex` & `/dex/[id]`):** Enrich the build-time ETL with National Pokédex numbers (`dex`), `familyId`, and `evolutions` (candy costs + item/trade/buddy requirements) from the Game Master. Render full **Evolution Chains**, **Regional & Alternate Forms**, and **Mega / Primal** transformations directly connected on every species page, plus generation/region and form filters on `/dex`.
-  - **Daily Command Center (`/pt/`, `/en/`, `/events`):** Turn the static event & raid rotation feed into an actionable tactical dashboard with resolved Boss sprites, 1-click Raid Simulator deep links for every active raid boss, and an automated **Mega Candy XL Optimizer** recommending the single best Mega/Primal evolution that covers the highest number of active raid bosses at once.
-- **Phase 6 (Account Optimizer & ROI Copilot + Real-Lobby Raid Mechanics):**
-  - **Auto-Squad Builder & Resource ROI Ranker (`Team` tab):** Automatically assemble the best 6-Pokémon raid party from the player's imported Poke Genie / Calcy IV Pokébox (enforcing the 1-Mega rule), rank Stardust / Candy XL / Elite TM investments by **marginal DPS gain per resource spent**, and support accountless JSON/share-link Pokébox export/import.
-  - **Shadow Raid Enrage, Purified Gems & Duo/Trio Viability:** Model the Shadow Raid Enrage defense boost, 8-Gem subdue threshold, Super Mega Raid shields, and clear Duo/Trio feasibility verdicts.
-- **Phase 7 (Max Battle Studio — Full Cycle & Max Particle ROI):**
-  - **Max Particle (MP) & Candy ROI Optimizer:** Compare whether upgrading a Max Move (`Lv 1 -> 2 -> 3`), unlocking `Max Guard` / `Max Spirit`, or leveling up the Pokémon yields higher battle value per MP/Candy spent.
-  - **Charged Attack Meter Penalty & 4-Trainer Group Roles:** Model the time penalty of using Charged Attacks during the normal meter-charging phase and coordinate 4-player Tank / Healer / Attacker roles using the player's saved Pokébox.
-- **Phase 8 (Actionable Search String Recipes, IV Vision Bridge & Offline Field PWA):**
-  - **1-Click Routine Search Strings (`pt-BR` / `en`):** Community Day bag-cleaning trash strings (auto-protecting `4*`, Shinies, PvP IV spreads, XXL/XXS), distance trade strings, and 1-click `IV Vision -> Saved Team` bridge.
-  - **Offline-First Field PWA:** Installable Service Worker caching the simulator and game data for zero-latency outdoor use during live events.
+- **Phase R0 (Governance Hygiene & 5-Pillar Tactical Navigation):**
+  - Align `docs/PROJECT.md`, `docs/DECISIONS.md` (ADRs 007–009), and roadmap with the Blue Ocean positioning (*Tactical Raid & Max Battle Investment Planner — 100% Web, Zero Login, Zero Overlay, PT-BR/EN*).
+  - Consolidate `PortalHeader.astro` into 5 tactical pillars (`This Week`, `Raids`, `Max Battles`, `Tools`, and zero-JS `Database` menu) while keeping all existing SEO routes alive.
+- **Phase R1 (Mathematical Truth v2 — Calibrated `eDPS` + Seeded Monte Carlo):**
+  - Fix ally-only Mega/Primal boost (remove false self-boost), add Boss STAB, apply expected death energy loss, and introduce calibrated `eDPS` (embedding 2.5s average swap/relobby downtime per life) as the default ranking metric.
+  - Replace flat Party Power multipliers with the 18-fast-move party charge model (2–4 players free) and surface automatic **"Moveset shifted by Party Power!"** badges.
+  - Add a pure deterministic seeded Monte Carlo discrete simulator (`mulberry32`) in a Web Worker (heterogeneous 6-Pokémon teams, boss energy, Shadow Enrage / 8 Gems, Super Mega shields, win probability, P10–P90 remaining time, and Estimator) plus an inline **"Calculation assumptions"** drawer.
+- **Phase R2 (Authentic Visual Identity, Official Type Icons & Pokédex Redesign):**
+  - Replace hand-drawn glyphs in `TypeIcon.tsx` with faithful vector versions of the 18 official Pokémon GO type emblems calibrated for WCAG 2.2 AA contrast.
+  - Regenerate local sprites at `160×160` WebP with `sharp().trim()` and integrate HD Official Artwork (PokeAPI CDN with instant local fallback) for hero showcases.
+  - Redesign `/dex/[id]` in a 2-column PokémonDB/Official Pokédex layout adapted for Pokémon GO (top form/Mega tabs, large artwork, compact 18-type defense matrix, clean evolution chain) and make Raid filters sticky on mobile.
+- **Phase R3 (Shareable Lobby Planner & 30-Second Battle Protocol):**
+  - Real-group planner (2–4 trainers with custom levels/teams, Mega/Primal lobby boost, Friendship, Weather, Party Power 2–4) with shareable `#s=` URL and client-side Canvas PNG card for WhatsApp/Discord.
+  - Visual **"30-Second Battle Protocol"** card at the top of special bosses (Super Mega gray-shield bug/revive rule, Shadow Enrage 8-Gem rule, Max Battle 3s swap rule).
+- **Phase R4 (Investment ROI Planner & Zero-Friction Box):**
+  - Lightweight `localStorage` Pokébox (2-click add, Poke Genie CSV import, accountless JSON/link export) + 1-click Pokémon GO Search String generator (`@1...,@2...` or species list).
+  - Meta Coverage Index and marginal ROI simulator comparing Lv. 30 → 40 vs. Lv. 40 → 50 per Stardust, Candy XL, and Elite TM spent.
+- **Phase R5 (Max Battle Tactical Studio — Dmax / Gmax):**
+  - Visual 3-slot rotation builder by role (**0.5s Meter Charger / Tank → Support Guard/Spirit → Max Phase Attacker**) explaining the 3-second swap window and ~6-minute enrage.
+  - Automatic Dmax → Gmax future-proofing powercreep alerts and total cost calculator (Max Particles + Candy + Candy XL + Stardust).
+- **Phase R6 (Actionable Weekly Digest Portal & Offline Field PWA):**
+  - Upgrade `weekly-digest.yml` to publish an actionable bilingual **"This Week's Plan"** view (Free vs. Premium Pass verdicts, best Raid Hour Mega for Candy XL, and 1-click weekly counter Search String).
+  - Installable offline-first Field PWA Service Worker caching the app shell, engine, and local sprites.
 
 ## Deferred Phases (Requires Backend — Escalates to `P2`)
 

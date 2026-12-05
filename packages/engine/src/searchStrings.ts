@@ -1,5 +1,6 @@
 // Builds official Pokémon GO in-game search strings in Portuguese (pt-BR) and English.
 // Keywords match the actual Pokémon GO client search parser in each language.
+import { POKEMON_MAP } from './gameData';
 import type { PokemonType } from './types';
 
 export type SearchLocale = 'pt' | 'en';
@@ -132,5 +133,36 @@ export function buildSearchString(options: SearchStringOptions): string {
   if (excludeFavorites) parts.push(locale === 'pt' ? '!favorito' : '!favorite');
   if (excludeShiny) parts.push(locale === 'pt' ? '!brilhante' : '!shiny');
 
+  return parts.join('&');
+}
+
+export interface LobbySearchOptions {
+  locale?: SearchLocale;
+  minCp?: number | null;
+  shadowOnly?: boolean;
+}
+
+/**
+ * Generates a 1-click Pokémon GO lobby search string from species IDs using
+ * National Pokédex numbers (language-independent, accent-safe) plus optional
+ * localized CP floor and Shadow filter.
+ */
+export function buildLobbySearchString(pokemonIds: readonly string[], options: LobbySearchOptions = {}): string {
+  const { locale = 'pt', minCp = null, shadowOnly = false } = options;
+  const dexSet = new Set<number>();
+  for (const id of pokemonIds) {
+    const p = POKEMON_MAP[id];
+    if (p && typeof p.dex === 'number' && p.dex > 0) dexSet.add(p.dex);
+  }
+  if (dexSet.size === 0) return '';
+  const parts: string[] = [
+    Array.from(dexSet)
+      .sort((a, b) => a - b)
+      .join(','),
+  ];
+  if (shadowOnly) parts.push(FLAG_TOKENS[locale].shadow);
+  if (minCp != null && Number.isFinite(minCp) && minCp > 0) {
+    parts.push(`${locale === 'pt' ? 'pc' : 'cp'}${Math.floor(minCp)}-`);
+  }
   return parts.join('&');
 }

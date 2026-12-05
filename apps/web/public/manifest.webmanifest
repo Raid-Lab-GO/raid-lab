@@ -1,0 +1,23 @@
+{
+  "name": "RaidLab — Pokémon GO Tactical Planner",
+  "short_name": "RaidLab",
+  "description": "Tactical Raid & Max Battle Investment Planner for Pokémon GO (PT-BR & EN).",
+  "start_url": "/pt/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#090c12",
+  "theme_color": "#0284c7",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "64x64",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

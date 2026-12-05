@@ -12,11 +12,11 @@ export interface TopCountersPrefs {
 }
 
 export const COUNTER_LEVELS = [40, 50] as const;
-const SORTS: readonly TopCounterSort[] = ['dps', 'tdo', 'er'];
+const SORTS: readonly TopCounterSort[] = ['edps', 'dps', 'tdo', 'er'];
 
 export const DEFAULT_TOP_COUNTERS_PREFS: TopCountersPrefs = {
   filters: { includeMega: true, oneMega: true, includeElite: true, includeShadow: true, includeUnreleased: false },
-  sortBy: 'er',
+  sortBy: 'edps',
   counterLevel: 40,
 };
 

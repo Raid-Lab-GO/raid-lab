@@ -153,3 +153,117 @@ export function getPokemonSpriteUrls(pokemonId: string): string[] {
 
   return urls;
 }
+
+/**
+ * Configurable Official Artwork HD base URL (ADR-008).
+ * Defaults to PokeAPI Official Artwork CDN; can be swapped to a Cloudflare R2
+ * custom domain in one line without touching UI components.
+ */
+export const OFFICIAL_ARTWORK_BASE_URL =
+  'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork';
+
+/** PokeAPI variety IDs for major Mega, Primal, Origin, Therian, Fusion & Crowned forms. */
+const POKEAPI_FORM_IDS: Record<string, number> = {
+  venusaur_mega: 10033,
+  charizard_mega_x: 10034,
+  charizard_mega_y: 10035,
+  blastoise_mega: 10036,
+  alakazam_mega: 10037,
+  gengar_mega: 10038,
+  kangaskhan_mega: 10039,
+  pinsir_mega: 10040,
+  gyarados_mega: 10041,
+  aerodactyl_mega: 10042,
+  mewtwo_mega_x: 10043,
+  mewtwo_mega_y: 10044,
+  ampharos_mega: 10045,
+  scizor_mega: 10046,
+  heracross_mega: 10047,
+  houndoom_mega: 10048,
+  tyranitar_mega: 10049,
+  blaziken_mega: 10050,
+  gardevoir_mega: 10051,
+  mawile_mega: 10052,
+  aggron_mega: 10053,
+  medicham_mega: 10054,
+  manectric_mega: 10055,
+  banette_mega: 10056,
+  absol_mega: 10057,
+  garchomp_mega: 10058,
+  lucario_mega: 10059,
+  abomasnow_mega: 10060,
+  latias_mega: 10062,
+  latios_mega: 10063,
+  swampert_mega: 10064,
+  sceptile_mega: 10065,
+  sableye_mega: 10066,
+  altaria_mega: 10067,
+  gallade_mega: 10068,
+  audino_mega: 10069,
+  sharpedo_mega: 10070,
+  slowbro_mega: 10071,
+  steelix_mega: 10072,
+  pidgeot_mega: 10073,
+  glalie_mega: 10074,
+  diancie_mega: 10075,
+  metagross_mega: 10076,
+  kyogre_primal: 10077,
+  groudon_primal: 10078,
+  rayquaza_mega: 10079,
+  hoopa_unbound: 10086,
+  camerupt_mega: 10087,
+  lopunny_mega: 10088,
+  salamence_mega: 10089,
+  beedrill_mega: 10090,
+  giratina_origin: 10007,
+  tornadus_therian: 10019,
+  thundurus_therian: 10020,
+  landorus_therian: 10021,
+  kyurem_black: 10022,
+  kyurem_white: 10023,
+  necrozma_dusk_mane: 10155,
+  necrozma_dawn_wings: 10156,
+  zacian_crowned_sword: 10188,
+  zamazenta_crowned_shield: 10189,
+  dialga_origin: 10245,
+  palkia_origin: 10246,
+  enamorus_therian: 10249,
+};
+
+const FORM_SUFFIX_RE =
+  /_(mega(?:_[xy])?|primal|alolan|galarian|hisuian|paldean|origin|therian|armored|crowned(?:_sword|_shield)?|dusk_mane|dawn_wings|ultra|black|white|unbound|attack|defense|speed|zen|complete|10|blade|pirouette|resolute|female|midnight|dusk|dawn|school|pom_pom|pau|sensu|ice|rapid_strike)$/;
+
+/**
+ * Two-tier HD artwork chain for hero showcases (/dex/[id], boss headers, share cards):
+ * 1) Official Artwork HD (PokeAPI variety ID or base dex),
+ * 2) Showdown HOME HD render,
+ * 3) Local trimmed WebP icon (zero-network offline fallback).
+ */
+export function getPokemonArtworkUrls(pokemonId: string, dex?: number): string[] {
+  const urls: string[] = [];
+  const pushUnique = (u: string | null | undefined) => {
+    if (u && !urls.includes(u)) urls.push(u);
+  };
+
+  const cleanId = pokemonId.replace(/_shadow$/, '');
+  const formVarietyId = POKEAPI_FORM_IDS[cleanId];
+  const validDex = typeof dex === 'number' && Number.isInteger(dex) && dex >= 1 && dex <= 1025 ? dex : null;
+
+  if (formVarietyId) {
+    pushUnique(`${OFFICIAL_ARTWORK_BASE_URL}/${formVarietyId}.png`);
+  } else if (validDex && !FORM_SUFFIX_RE.test(cleanId)) {
+    pushUnique(`${OFFICIAL_ARTWORK_BASE_URL}/${validDex}.png`);
+  }
+
+  const slug = toShowdownSlug(pokemonId);
+  pushUnique(`https://play.pokemonshowdown.com/sprites/home/${slug}.png`);
+
+  const local = LOCAL_SPRITES[pokemonId] ?? LOCAL_SPRITES[cleanId];
+  if (local) pushUnique(`/sprites/${local}`);
+
+  if (validDex) {
+    pushUnique(`${OFFICIAL_ARTWORK_BASE_URL}/${validDex}.png`);
+  }
+
+  return urls;
+}

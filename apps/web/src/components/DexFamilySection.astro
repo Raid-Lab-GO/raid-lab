@@ -13,7 +13,7 @@ const { pokemon, family, locale } = Astro.props;
 const t = TRANSLATIONS[locale];
 const d = t.dexDetail;
 const incomingEvoMap = new Map(family.links.map((link) => [link.to.id, link]));
-const hasEvolutionChain = family.stages.length > 1 || family.stages.some((st) => st.length > 1);
+const hasEvolutionChain = family.stages.length > 1;
 ---
 
 {

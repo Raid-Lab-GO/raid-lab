@@ -120,14 +120,14 @@ export const BattleModifiersBar: React.FC<BattleModifiersBarProps> = ({ config, 
         </div>
 
         <div className="flex flex-col gap-2">
-          <FieldLabel icon={<PartyPowerIcon size={16} />} label={t.partyPower} info={t.info.partyPower} />
+          <FieldLabel icon={<PartyPowerIcon size={16} />} label={t.partyPower} info={t.raidV2.partyPowerInfo} />
           <SegmentedControl
             value={config.partyPower}
             options={[
               { label: t.partyOff, value: 1 },
-              { label: t.partyOneInThree, value: 4 / 3 },
-              { label: t.partyOneInTwo, value: 1.5 },
-              { label: t.partyOn, value: 2 },
+              { label: t.raidV2.party2p, value: 2 },
+              { label: t.raidV2.party3p, value: 3 },
+              { label: t.raidV2.party4p, value: 4 },
             ]}
             onChange={(partyPower) => onChange({ partyPower })}
             ariaLabel={t.partyPower}

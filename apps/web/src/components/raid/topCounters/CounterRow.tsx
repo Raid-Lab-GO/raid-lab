@@ -98,7 +98,8 @@ export const TopCounterRow: React.FC<TopCounterRowProps> = ({
   const t = TRANSLATIONS[locale];
   const idx = rank - 1;
   const pName = localizePokemonName(entry.pokemon.name, locale);
-  const metricVal = sortBy === 'dps' ? entry.dps : sortBy === 'tdo' ? entry.tdo : entry.er;
+  const metricVal =
+    sortBy === 'edps' ? entry.edps : sortBy === 'dps' ? entry.dps : sortBy === 'tdo' ? entry.tdo : entry.er;
   const pctOfBest = (metricVal / bestScore) * 100;
   const activeMetric = 'font-bold text-sky-600 dark:text-sky-400';
 
@@ -169,19 +170,27 @@ export const TopCounterRow: React.FC<TopCounterRowProps> = ({
             nameClassName="font-semibold text-slate-900 dark:text-white"
             locale={locale}
           />
+          {entry.partyPowerShifted && (
+            <span
+              title={t.raidV2.partyPowerShiftTooltip}
+              className="mt-0.5 inline-flex w-fit items-center rounded-full border border-sky-500/30 bg-sky-500/12 px-2 py-0.5 text-[10px] font-bold text-sky-700 dark:text-sky-300"
+            >
+              {t.raidV2.partyPowerShiftBadge}
+            </span>
+          )}
         </div>
       </td>
 
       <MetricCell
-        value={entry.dps.toFixed(1)}
-        active={sortBy === 'dps'}
+        value={entry.edps.toFixed(1)}
+        active={sortBy === 'edps'}
         pctOfBest={pctOfBest}
         activeClassName={activeMetric}
         idleClassName="font-bold text-slate-900 dark:text-white"
       />
       <MetricCell
-        value={entry.er.toFixed(1)}
-        active={sortBy === 'er'}
+        value={entry.dps.toFixed(1)}
+        active={sortBy === 'dps' || sortBy === 'er'}
         pctOfBest={pctOfBest}
         activeClassName={activeMetric}
         idleClassName="font-bold text-slate-700 dark:text-slate-300"

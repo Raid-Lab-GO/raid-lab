@@ -1,0 +1,23 @@
+---
+import { TRANSLATIONS } from '@raid-lab/i18n';
+import PortalFooter from '../../components/PortalFooter.astro';
+import PortalHeader from '../../components/PortalHeader.astro';
+import { InvestmentRoiPanel } from '../../components/tools/InvestmentRoiPanel';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const r = TRANSLATIONS.pt.roi;
+---
+
+<BaseLayout title={r.pageTitle} description={r.pageDescription} locale="pt" canonicalPath="/pt/roi" altPath="/en/roi">
+  <div class="min-h-screen flex flex-col">
+    <PortalHeader locale="pt" active="roi" altHref="/en/roi" />
+    <main id="main-content" class="mx-auto w-full max-w-[1160px] flex-1 px-4 py-7 sm:px-6 lg:px-8 space-y-6">
+      <header class="space-y-1.5">
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">{r.heading}</h1>
+        <p class="text-sm text-slate-600 dark:text-slate-300 max-w-3xl">{r.lead}</p>
+      </header>
+      <InvestmentRoiPanel client:load locale="pt" />
+    </main>
+    <PortalFooter locale="pt" />
+  </div>
+</BaseLayout>

@@ -6,6 +6,7 @@ import { getRaidTierLabel, localizePokemonName, TRANSLATIONS, type Locale } from
 import { loadTeamViewPrefs, saveTeamViewPrefs, type TeamViewPrefs } from '../../state/teamViewPrefs';
 import { InfoTip } from '@raid-lab/ui';
 import { PokeGenieImportButton } from './team/PokeGenieImport';
+import { BoxUtilityBar } from './team/BoxUtilityBar';
 import { SaveCurrentAttackerStrip } from './team/SaveCurrentAttackerStrip';
 import { TeamGalleryCard } from './team/TeamGalleryCard';
 import { TeamListRow } from './team/TeamListRow';
@@ -81,6 +82,8 @@ export const TeamPanel: React.FC<TeamPanelProps> = ({
             </h2>
             <PokeGenieImportButton team={team} locale={locale} onImport={onImportTeamMembers} />
           </div>
+
+          <BoxUtilityBar team={team} locale={locale} onImport={onImportTeamMembers} />
 
           {team.length > 0 && (
             <TeamToolbar

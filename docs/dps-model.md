@@ -36,11 +36,11 @@ damage = floor(0.5 × power × attackerAtk / defenderDef × multiplier) + 1
 | STAB | 1.2 when the move type matches one of the attacker's types |
 | Type effectiveness | 1.6 / 0.625 / 0.390625 per defending type, multiplied for dual types |
 | Weather | 1.2 when the selected weather boosts the move's type (from `WEATHER_AFFINITY_*`); applies to the boss's moves too |
-| Mega boost | 1.3 for moves of the Mega's types, 1.1 for any other move. A Mega or Primal attacker boosts itself; an ally Mega in the raid is a switch (`megaAllyBoost`: off, 1.1 or 1.3) since the player knows whether it shares the move's type. Only the highest boost applies. Primal Kyogre, Primal Groudon and Mega Rayquaza use their fixed type sets from `PRIMAL_EVO_SETTINGS`. |
+| Mega boost | 1.3 for moves of the Mega's types, 1.1 for any other move. In Pokémon GO, a Mega or Primal **never boosts itself** — it only boosts **other trainers** in the lobby. Therefore, an attacker receives a Mega boost strictly from the ally Mega switch (`megaAllyBoost`: off, 1.1 or 1.3). Primal Kyogre, Primal Groudon and Mega Rayquaza use their fixed type sets from `PRIMAL_EVO_SETTINGS`. |
 | Friendship | 1.03 / 1.05 / 1.07 / 1.10 / 1.12 (`FRIENDSHIP_LEVEL_1..5`, Forever Friends is 1.12) |
 | Behemoth Blade (adventure effect) | atk × 1.1. Behemoth Bash gives def × 1.1 instead. |
 
-Party Power (`config.partyPower`) is the average multiplier on charged-move damage: 1 (off), 4/3 (one in three doubled), 1.5 (one in two) or 2 (every one, the optimistic ceiling). The real charge rate depends on party size and isn't public.
+Party Power (`config.partyPower`: 1 = off, 2 = duo, 3 = trio, 4 = quad) models the community-measured 18-fast-move party charge rule (`18 / partySize` fast attacks per trainer to double the next charged move). Fast 0.5s moves and 1-bar charged nukes gain a higher boosted share, automatically surfacing moveset inversions compared to solo play.
 
 ## Battle constants (`BATTLE`)
 
@@ -58,11 +58,9 @@ From the game master's `BATTLE_SETTINGS` unless noted:
 
 ## DPS, TDO and time to win
 
-- **Boss pressure (`bossPressure`):** the boss alternates fast and charged moves at random (50/50), each followed by the 2-second delay. Boss DPS = expected damage / expected interval. With dodging on, its charged damage is × 0.25.
-- **Attacker DPS (`attackerRates`):** a steady state where energy is continuous. With `E` energy per second from damage taken (0.5 × boss DPS) and `A` = share of time not spent dodging:
-  - fast moves per second `f = (A − E·Cd/CE) / (Fd + FE·Cd/CE)`, charged per second `c = (f·FE + E) / CE`;
-  - if `f` comes out negative, damage taken alone fills the bar and `c = A / Cd`;
-  - DPS = `f × fast damage + c × charged damage`.
+- **Boss pressure (`bossPressure`):** the boss alternates fast and charged moves at random (50/50), each followed by the 2-second delay, applying **Boss STAB (1.2×)** and weather (1.2×). Boss DPS = expected damage / expected interval. With dodging on, its charged damage is × 0.25.
+- **Calibrated DPS & `eDPS` (`evaluate`):** starts from steady-state energy rates (`attackerRates`), applies Party Power's fast-attack charge rate (`computePartyPowerMultiplier`), then deducts expected **death energy loss** (`0.5 × CE` unspent on faint, or 0 charged casts if total lifetime energy `< CE`) to compute `TDO` and `DPS = TDO / TTF`. **Effective DPS (`eDPS`)** embeds the average swap/relobby downtime per life (`2.5s = (5×1s + 10s)/6`): `eDPS = TDO / (TTF + 2.5s)`.
+- **Seeded Monte Carlo (`monteCarlo.ts`):** runs 200 discrete millisecond-event simulations in a Web Worker using a deterministic `mulberry32` PRNG seeded via FNV-1a hash of the scenario. Models heterogeneous 6-Pokémon teams, real boss energy AI, `damageWindowStart` faint cutoffs, 18-fast-move Party Power, relobbies, Shadow Raid Enrage (`<= 60% HP`, +80% ATK, 3× DEF until 8 Purified Gems), and Super Mega shields, reporting win probability, P10/P50/P90 remaining time, and Estimator.
 - **Dodge time:** each boss charged move dodged costs 0.5 s, so `1 − A` = boss charged moves per second × 0.5.
 - **Time to faint** = attacker HP / boss DPS. **TDO** = DPS × time to faint.
 - **Solo time (`soloTimeline`):** Pokémon used = `ceil(bossHP / TDO)`, faints = that − 1. Time = bossHP / DPS + 1 s per faint, except every 6th faint costs a 10-second relobby instead.
@@ -79,7 +77,7 @@ From the game master's `BATTLE_SETTINGS` unless noted:
 
 ## Known gaps
 
-- **Boss HP, CPM and timers** are community values; Elite, Shadow, Max/Dynamax and special event bosses with other values are only covered through the custom HP field. Super Mega shields aren't modeled.
+- **Boss HP, CPM and timers** are community values; Elite, Shadow, Max/Dynamax and special event bosses with other values are only covered through the custom HP field. In the discrete Monte Carlo simulator (`monteCarlo.ts`), Super Mega shields halve incoming damage until broken and follow the official rule: only an active Mega/Primal Charged Attack can break a shield, capped at one shield per trainer. Remaining-time quantiles (`P10`/`P50`/`P90`) are computed strictly over winning runs (and zeroed when `wins === 0`).
 - **Party Power** is an average; the real meter fills from the party's attacks.
 - **The boss's 50% charged-move chance** and the 10-second relobby are community models, not game data.
 - **Energy cap:** the steady-state model spends energy as it comes in, so it never banks energy past 100. The one case where the cap matters, damage taken alone filling the bar faster than charged moves can be thrown, is handled in `attackerRates` by discarding the surplus. Real fights can still overflow for a moment while a charged move animates; that loss isn't modeled.
@@ -98,3 +96,9 @@ The solo scenario models a party of three in slot order, with 15 IVs. Ordinary t
 The model resolves boss hits before simultaneous Fast Attacks. It switches after a faint and spends three turns in a Max phase without advancing the scenario clock. Pure offense uses the strongest surviving Max attacker and returns to the active lead. When support is selected, the active Pokémon uses its remaining turns for Max Guard (20/40/60 HP per turn, capped at three full shields) or Max Spirit (8/12/16% of its own maximum HP per turn, floored to whole HP). The model omits charged moves for the party, manual dodging, multiparty support, energy pickups, switch delays, the boss's variable pattern and external boosts. Treat the result as a deterministic scenario estimate.
 
 Sources: [Max Attack power measurements](https://www.reddit.com/r/TheSilphRoad/comments/1gfjczs/), [boss measurements](https://github.com/MocTalox/Max-Battle-Tests#max-battles-boss-stats-values), [support move measurements](https://www.reddit.com/r/TheSilphRoad/comments/1nmx8fb/), and [official Max Battle rules](https://scopelyexplore.helpshift.com/hc/en/5-pokemon-go/faq/1214-max-battles-and-catching-max-pokemon/).
+
+### Max Studio Cost & Future-Proofing (`maxStudio.ts`)
+
+- **0.5s Meter Charger Audit:** Fast Attacks with `<= 0.5s` duration are flagged as optimal Max Meter chargers (2 ticks/s); `> 1.0s` Fast Attacks trigger a slow-meter warning.
+- **Dmax → Gmax Future-Proofing:** Dynamax species with canonical Gigantamax forms trigger a powercreep alert (`450` vs. `350` Lv. 3 Max power = `+28.6%` damage gap).
+- **Max Move Costs (community-measured standard non-legendary):** Unlock `0 → 1`: `400 MP + 50 Candy`; Upgrade `1 → 2`: `600 MP + 100 Candy`; Upgrade `2 → 3`: `800 MP + 40 Candy XL`. Daily free collection reference: `800 MP/day`.

@@ -4,27 +4,35 @@ import { BrandPokeballIcon } from '@raid-lab/ui';
 
 interface Props {
   locale: 'pt' | 'en';
-  active: 'home' | 'raids' | 'dex' | 'moves' | 'types' | 'tools' | 'events' | 'max';
+  active: 'home' | 'raids' | 'dex' | 'moves' | 'types' | 'tools' | 'events' | 'max' | 'roi';
   altHref: string;
 }
 
 const { locale, active, altHref } = Astro.props;
 const t = TRANSLATIONS[locale];
 
-const links = [
+const primaryLinks = [
+  { id: 'home', href: `/${locale}/`, label: t.raidV2.navWeek },
   { id: 'raids', href: `/${locale}/raids`, label: t.portal.navRaids },
+  { id: 'max', href: `/${locale}/max`, label: t.maxLab.nav },
+  { id: 'roi', href: `/${locale}/roi`, label: t.roi.navRoiBox },
+] as const;
+
+const referenceLinks = [
   { id: 'dex', href: `/${locale}/dex`, label: t.portal.navDex },
   { id: 'moves', href: `/${locale}/moves`, label: t.portal.navMoves },
   { id: 'types', href: `/${locale}/types`, label: t.portal.navTypes },
-  { id: 'max', href: `/${locale}/max`, label: t.maxLab.nav },
   { id: 'events', href: `/${locale}/events`, label: t.events.nav },
   { id: 'tools', href: `/${locale}/tools`, label: t.portal.navTools },
 ] as const;
+
+const isReferenceActive =
+  active === 'dex' || active === 'moves' || active === 'types' || active === 'events' || active === 'tools';
 ---
 
 <header class="sticky top-0 z-50 px-3 pt-3 sm:px-6 lg:px-8">
   <div
-    class="glass-bar mx-auto flex max-w-[1360px] items-center justify-between gap-2 sm:gap-5 rounded-[20px] px-3 py-2.5 sm:px-5"
+    class="glass-bar mx-auto flex max-w-[1360px] items-center justify-between gap-2 sm:gap-4 rounded-[20px] px-3 py-2.5 sm:px-5"
   >
     <a
       href={`/${locale}/`}
@@ -43,25 +51,69 @@ const links = [
       </span>
     </a>
 
-    <nav
-      aria-label="Primary navigation"
-      class="flex min-w-0 items-center gap-1 rounded-[16px] bg-slate-900/[0.06] dark:bg-white/[0.07] p-1 overflow-x-auto apple-scroll"
-    >
-      {
-        links.map((item) => (
-          <a
-            href={item.href}
-            aria-current={active === item.id ? 'page' : undefined}
-            class={`rounded-[12px] px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all ${
-              active === item.id
-                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-            }`}
+    <nav aria-label="Primary navigation" class="flex flex-1 sm:flex-initial min-w-0 items-center gap-1.5">
+      <div
+        class="flex flex-1 sm:flex-initial min-w-0 items-center gap-1 rounded-[16px] bg-slate-900/[0.06] dark:bg-white/[0.07] p-1 overflow-x-auto apple-scroll"
+      >
+        {
+          primaryLinks.map((item) => (
+            <a
+              href={item.href}
+              aria-current={active === item.id ? 'page' : undefined}
+              class={`rounded-[12px] px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all ${
+                active === item.id
+                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+              }`}
+            >
+              {item.label}
+            </a>
+          ))
+        }
+      </div>
+
+      <details class="relative shrink-0">
+        <summary
+          class={`list-none cursor-pointer select-none inline-flex items-center gap-1 rounded-[14px] px-2 sm:px-3 py-1.5 sm:py-2 text-xs font-semibold whitespace-nowrap transition-all ${
+            isReferenceActive
+              ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
+              : 'bg-slate-900/[0.06] text-slate-700 hover:text-slate-900 dark:bg-white/[0.07] dark:text-slate-300 dark:hover:text-white'
+          }`}
+        >
+          <span>{t.raidV2.navDatabase}</span>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 20 20"
+            class="hidden min-[400px]:block h-3.5 w-3.5 opacity-70"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
           >
-            {item.label}
-          </a>
-        ))
-      }
+            <path d="M6 8l4 4 4-4"></path>
+          </svg>
+        </summary>
+        <div
+          class="glass-panel absolute right-0 mt-2 w-44 p-1.5 shadow-xl z-50 flex flex-col gap-0.5"
+        >
+          {
+            referenceLinks.map((item) => (
+              <a
+                href={item.href}
+                aria-current={active === item.id ? 'page' : undefined}
+                class={`rounded-[10px] px-3 py-2 text-xs font-semibold transition-colors ${
+                  active === item.id
+                    ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
+                    : 'text-slate-700 hover:bg-slate-900/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.08]'
+                }`}
+              >
+                {item.label}
+              </a>
+            ))
+          }
+        </div>
+      </details>
     </nav>
 
     <div class="flex shrink-0 items-center gap-1.5">
@@ -73,7 +125,7 @@ const links = [
         data-label-light={t.lightModeTooltip}
         aria-label={t.darkModeTooltip}
         title={t.darkModeTooltip}
-        class="glass-control inline-flex h-9 w-9 items-center justify-center text-slate-700 dark:text-slate-200"
+        class="glass-control inline-flex h-9 w-9 shrink-0 items-center justify-center text-slate-700 dark:text-slate-200"
       >
         <svg
           aria-hidden="true"

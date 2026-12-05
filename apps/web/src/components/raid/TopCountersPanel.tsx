@@ -124,11 +124,13 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
   );
 
   const bestScore = allCounters[0]
-    ? resolvedSort === 'dps'
-      ? allCounters[0].dps
-      : resolvedSort === 'tdo'
-        ? allCounters[0].tdo
-        : allCounters[0].er
+    ? resolvedSort === 'edps'
+      ? allCounters[0].edps
+      : resolvedSort === 'dps'
+        ? allCounters[0].dps
+        : resolvedSort === 'tdo'
+          ? allCounters[0].tdo
+          : allCounters[0].er
     : 1;
 
   const handleSave = (entry: TopCounterEntry) => {
@@ -158,8 +160,8 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
         aria-busy={isUpdating}
         className={`glass-panel relative z-10 p-6 sm:p-7 transition-opacity ${isUpdating ? 'opacity-70' : ''}`}
       >
-        {/* Controls Toolbar */}
-        <div className="flex flex-col gap-4 pb-5 border-b border-slate-900/[0.07] dark:border-white/[0.08]">
+        {/* Sticky Controls Toolbar (mobile-friendly quick filter switching) */}
+        <div className="sticky top-[68px] z-20 -mx-6 -mt-6 px-6 pt-5 pb-4 sm:-mx-7 sm:-mt-7 sm:px-7 sm:pt-6 rounded-t-[24px] bg-white/85 dark:bg-slate-900/85 backdrop-blur-md flex flex-col gap-4 border-b border-slate-900/[0.07] dark:border-white/[0.08]">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             {/* Sort & Level Segmented Controls */}
             <div className="flex flex-wrap items-center gap-3">
@@ -167,8 +169,9 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
               <div className="flex items-center gap-1 rounded-[14px] bg-slate-900/[0.06] dark:bg-white/[0.07] p-1">
                 {(
                   [
-                    { id: 'er', label: t.sortEr },
+                    { id: 'edps', label: t.raidV2.edpsLabel },
                     { id: 'dps', label: t.sortDps },
+                    { id: 'er', label: t.sortEr },
                     { id: 'tdo', label: t.sortTdo },
                   ] as const
                 ).map((opt) => (
@@ -187,7 +190,7 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
                 ))}
               </div>
 
-              <InfoTip text={t.info.sortEr} label={t.sortEr} />
+              <InfoTip text={t.raidV2.edpsInfo} label={t.raidV2.edpsLabel} />
 
               {/* Level Segmented */}
               <div className="flex items-center gap-1 rounded-[14px] bg-slate-900/[0.06] dark:bg-white/[0.07] p-1">
@@ -286,8 +289,8 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
                   <th className="py-3 pr-2 w-10">#</th>
                   <th className="py-3 px-3">{t.colCounter}</th>
                   <th className="py-3 px-3">{t.colBestMoveset}</th>
+                  <th className="py-3 px-3 text-right">{t.raidV2.edpsLabel}</th>
                   <th className="py-3 px-3 text-right">DPS</th>
-                  <th className="py-3 px-3 text-right">{t.colEr}</th>
                   <th className="py-3 px-3 text-right">TDO</th>
                   <th className="py-3 px-3 text-right">TTW</th>
                   <th className="py-3 pl-3 text-right">{t.colActions}</th>
