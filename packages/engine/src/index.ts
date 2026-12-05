@@ -20,3 +20,4 @@ export * from './dexFamily';
 export * from './monteCarlo';
 export * from './lobbyPlanner';
 export * from './investmentRoi';
+export * from './maxStudio';

@@ -75,3 +75,10 @@
 - `pnpm run check` exited 0 (`lint:arch`, `tsc`, `oxlint`, `prettier`, `vitest run --coverage` with **206/206 tests**, 96.08% statements, 88.39% branches, 99.06% functions, 97.48% lines, and `astro build` 3,533 static pages + CSP build gate verified).
 - `node packages/data/scripts/build-data.mjs --offline --dry-run` exited 0.
 - `pnpm run test:e2e` remains unverified locally (Chromium headless shell not installed in sandbox; verify in PR CI).
+
+## Phase R5 (Max Battle Tactical Studio — 3-Role Rotation, 0.5s Audit, Dmax→Gmax Future-Proofing & MP Cost ROI), 2026-12-05
+
+- Branch `feat/r5-max-tactical-studio` adds the pure Max Studio engine (`packages/engine/src/maxStudio.ts` + `maxStudio.test.ts`: 0.5s Fast Attack meter-charger speed audit, 33-species canonical Dmax→Gmax future-proofing registry flagging the `+28.6%` Lv. 3 Max power gap, total Stardust/Candy/Candy XL/Max Particle cost & 800 MP/day collection calculator, and 3-role rotation planner with tank burst-risk detection), expands the curated Max Lab roster (`blissey`, `metagross`, `excadrill`, `machamp`, `lapras` appended after the default E2E slots), adds per-slot speed & future-proofing badges in `MaxPlanner.tsx`, and embeds `MaxTacticalStudio.tsx`.
+- `pnpm run check` exited 0 (`lint:arch` 201 files, `tsc`, `oxlint`, `prettier`, `vitest run --coverage` with **210/210 tests**, and `astro build` 3,533 static pages + CSP build gate verified).
+- `node packages/data/scripts/build-data.mjs --offline --dry-run` exited 0.
+- `pnpm run test:e2e` remains unverified locally (Chromium headless shell not installed in sandbox; verify in PR CI).

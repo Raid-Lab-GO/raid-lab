@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import {
+  auditMaxChargerSpeed,
   estimateMaxPhase,
+  getMaxFutureProofAlert,
   simulateMaxFight,
   type MaxFighter,
   type Move,
@@ -13,6 +15,7 @@ import {
 import { TRANSLATIONS, TYPE_NAMES, type Locale } from '@raid-lab/i18n';
 import { FieldLabel, GlassSelect, PokemonIcon, TypeIcon } from '@raid-lab/ui';
 import { BattleProtocolCard } from '../raid/BattleProtocolCard';
+import { MaxTacticalStudio } from './MaxTacticalStudio';
 
 type PlannerMove = Pick<Move, 'id' | 'power' | 'duration'> & { label: string; type: PokemonType };
 
@@ -145,6 +148,29 @@ function TeamSlot({ slot, locale, roster, boss, attacks, selection, onChange }: 
           <dd className="font-semibold tabular-nums">{percent.format(result.bossHpShare)}</dd>
         </div>
       </dl>
+      {(() => {
+        const ms = TRANSLATIONS[locale].maxStudio;
+        const speed = auditMaxChargerSpeed(fighter.fastMove.duration);
+        const gmaxAlert = getMaxFutureProofAlert(pokemon.id, pokemon.kind);
+        const speedCls =
+          speed === 'optimal'
+            ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+            : speed === 'moderate'
+              ? 'bg-sky-500/12 text-sky-700 dark:text-sky-300 border-sky-500/30'
+              : 'bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/30';
+        const speedLabel =
+          speed === 'optimal' ? ms.speedOptimal : speed === 'moderate' ? ms.speedModerate : ms.speedSlow;
+        return (
+          <div className="flex flex-wrap gap-1.5 pt-1">
+            <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${speedCls}`}>{speedLabel}</span>
+            {gmaxAlert.hasGmaxPowercreep && (
+              <span className="rounded-full border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-300">
+                {ms.gmaxWarning(gmaxAlert.powerGapPct)}
+              </span>
+            )}
+          </div>
+        );
+      })()}
     </fieldset>
   );
 }
@@ -206,6 +232,17 @@ export function MaxPlanner({
           />
         ))}
       </section>
+      <MaxTacticalStudio
+        locale={locale}
+        boss={boss}
+        party={party}
+        partyNames={[
+          roster.find((p) => p.id === slots[0].pokemonId)?.label ?? roster[0].label,
+          roster.find((p) => p.id === slots[1].pokemonId)?.label ?? roster[0].label,
+          roster.find((p) => p.id === slots[2].pokemonId)?.label ?? roster[0].label,
+        ]}
+        selectedKind={party[0].kind}
+      />
       <SoloScenario key={boss.id} locale={locale} boss={boss} party={party} attacks={attacks} />
       <BattleProtocolCard mode="max" locale={locale} />
     </div>

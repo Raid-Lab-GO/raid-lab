@@ -96,3 +96,9 @@ The solo scenario models a party of three in slot order, with 15 IVs. Ordinary t
 The model resolves boss hits before simultaneous Fast Attacks. It switches after a faint and spends three turns in a Max phase without advancing the scenario clock. Pure offense uses the strongest surviving Max attacker and returns to the active lead. When support is selected, the active Pokémon uses its remaining turns for Max Guard (20/40/60 HP per turn, capped at three full shields) or Max Spirit (8/12/16% of its own maximum HP per turn, floored to whole HP). The model omits charged moves for the party, manual dodging, multiparty support, energy pickups, switch delays, the boss's variable pattern and external boosts. Treat the result as a deterministic scenario estimate.
 
 Sources: [Max Attack power measurements](https://www.reddit.com/r/TheSilphRoad/comments/1gfjczs/), [boss measurements](https://github.com/MocTalox/Max-Battle-Tests#max-battles-boss-stats-values), [support move measurements](https://www.reddit.com/r/TheSilphRoad/comments/1nmx8fb/), and [official Max Battle rules](https://scopelyexplore.helpshift.com/hc/en/5-pokemon-go/faq/1214-max-battles-and-catching-max-pokemon/).
+
+### Max Studio Cost & Future-Proofing (`maxStudio.ts`)
+
+- **0.5s Meter Charger Audit:** Fast Attacks with `<= 0.5s` duration are flagged as optimal Max Meter chargers (2 ticks/s); `> 1.0s` Fast Attacks trigger a slow-meter warning.
+- **Dmax → Gmax Future-Proofing:** Dynamax species with canonical Gigantamax forms trigger a powercreep alert (`450` vs. `350` Lv. 3 Max power = `+28.6%` damage gap).
+- **Max Move Costs (community-measured standard non-legendary):** Unlock `0 → 1`: `400 MP + 50 Candy`; Upgrade `1 → 2`: `600 MP + 100 Candy`; Upgrade `2 → 3`: `800 MP + 40 Candy XL`. Daily free collection reference: `800 MP/day`.

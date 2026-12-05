@@ -3,6 +3,7 @@ import { raidV2StringsPT } from './raidV2/strings.pt';
 import { lobbyStringsPT } from './lobby/strings.pt';
 import { dexDetailStringsPT } from './dexDetail/strings.pt';
 import { roiStringsPT } from './roi/strings.pt';
+import { maxStudioStringsPT } from './maxStudio/strings.pt';
 // Portuguese (pt-BR) UI strings. Use the game's own pt-BR terms (see AGENTS.md).
 import type { WeatherCondition } from '@raid-lab/engine/types';
 
@@ -466,4 +467,5 @@ export const PT_STRINGS = {
   ...lobbyStringsPT,
   ...dexDetailStringsPT,
   ...roiStringsPT,
+  ...maxStudioStringsPT,
 } as const;
