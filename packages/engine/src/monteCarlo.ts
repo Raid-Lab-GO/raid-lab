@@ -2,7 +2,7 @@
 // Pure module: zero DOM, network, or Node APIs. Runs identically in Vitest and Web Workers.
 import { adventureDefMult, attackerContext, matchupContext } from './battleModel';
 import { MOVES_MAP, POKEMON_MAP } from './gameData';
-import { getMegaMultiplier, getWeatherMultiplier } from './modifiers';
+import { getMegaMultiplier, getWeatherMultiplier, isMegaOrPrimal } from './modifiers';
 import { BATTLE, getRaidTierInfo } from './raidTiers';
 import { computeDamage } from './stats';
 import { getEffectiveness, getSTAB } from './typeChart';
@@ -50,9 +50,11 @@ export type MonteCarloVerdict = 'comfortable_win' | 'close_win' | 'coinflip' | '
 
 export interface MonteCarloResult {
   runs: number;
+  wins: number;
   seed: number;
   trainerCount: number;
   winRate: number;
+  /** Remaining timer quantiles computed strictly over winning runs (zeros when wins === 0). */
   timeRemaining: QuantileStats;
   timeToWin: QuantileStats;
   avgFaintsPerTrainer: number;
@@ -84,6 +86,7 @@ export function createRng(seed: number): () => number {
 }
 
 interface CompiledSlot {
+  isMega: boolean;
   maxHp: number;
   fastDmg: number;
   chargedDmg: number;
@@ -112,6 +115,8 @@ interface TrainerState {
   faints: number;
   relobbies: number;
   partyPowerReady: boolean;
+  /** Official Super Mega rule: each trainer can break at most 1 shield (with a Mega/Primal). */
+  brokeShield: boolean;
 }
 
 const MAX_EVENTS_PER_RUN = 20_000;
@@ -170,6 +175,7 @@ function compileSlot(
     (ctx.dodging ? BATTLE.dodgeDamageMult : 1);
 
   return {
+    isMega: isMegaOrPrimal(pokemon),
     maxHp: att.hp,
     fastDmg: computeDamage(fast.power, att.atkStat, ctx.bossDef, fastMult),
     chargedDmg: computeDamage(charged.power, att.atkStat, ctx.bossDef, chargedMult),
@@ -283,7 +289,7 @@ export function simulateRaidMonteCarlo(scenario: MonteCarloScenario): MonteCarlo
   let totalFaints = 0;
   let totalRelobbies = 0;
   let totalEstimatorSamples = 0;
-  const remainingList: number[] = [];
+  const winRemainingList: number[] = [];
   const ttwList: number[] = [];
 
   for (let run = 0; run < runs; run++) {
@@ -310,6 +316,7 @@ export function simulateRaidMonteCarlo(scenario: MonteCarloScenario): MonteCarlo
       faints: 0,
       relobbies: 0,
       partyPowerReady: false,
+      brokeShield: false,
     }));
 
     while (bossHp > 0 && nowMs < timerMs && events++ < MAX_EVENTS_PER_RUN) {
@@ -372,7 +379,11 @@ export function simulateRaidMonteCarlo(scenario: MonteCarloScenario): MonteCarlo
           const dealt = Math.max(1, Math.floor(tr.pendingDmg * defScale * shieldScale));
           bossHp = Math.max(0, bossHp - dealt);
           bossEnergy = Math.min(100, bossEnergy + Math.floor(dealt * BATTLE.energyPerHpLost));
-          if (shields > 0 && !tr.pendingIsFast) shields--;
+          // Official Super Mega rule: only an active Mega/Primal Charged Attack breaks a shield, max 1 per trainer.
+          if (shields > 0 && !tr.pendingIsFast && tr.slots[tr.slotIndex].isMega && !tr.brokeShield) {
+            shields--;
+            tr.brokeShield = true;
+          }
           if (tr.pendingIsFast) {
             tr.energy = Math.min(100, tr.energy + tr.pendingFastEnergy);
             if (usePartyPower) {
@@ -420,12 +431,14 @@ export function simulateRaidMonteCarlo(scenario: MonteCarloScenario): MonteCarlo
     }
 
     const won = bossHp === 0 && nowMs <= timerMs;
-    if (won) wins++;
     const elapsedSec = nowMs / 1000;
     const damageDealt = Math.max(1, tier.hp - bossHp);
     const estTrainers = won ? (trainerCount * elapsedSec) / tier.timer : (trainerCount * tier.hp) / damageDealt;
     totalEstimatorSamples += estTrainers;
-    remainingList.push(tier.timer - elapsedSec);
+    if (won) {
+      wins++;
+      winRemainingList.push(Math.max(0, tier.timer - elapsedSec));
+    }
     ttwList.push(won ? elapsedSec : (tier.timer * tier.hp) / damageDealt);
     for (const tr of trainers) {
       totalFaints += tr.faints;
@@ -433,12 +446,13 @@ export function simulateRaidMonteCarlo(scenario: MonteCarloScenario): MonteCarlo
     }
   }
 
-  const timeRemaining = quantiles(remainingList);
+  const timeRemaining = quantiles(winRemainingList);
   const timeToWin = quantiles(ttwList);
   const winRate = wins / runs;
 
   return {
     runs,
+    wins,
     seed,
     trainerCount,
     winRate,

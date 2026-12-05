@@ -1,12 +1,12 @@
 // Shareable Duo/Trio/Quad Lobby Planner with live Monte Carlo verdict & PNG share card.
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { Check, Download, Link2, Users } from 'lucide-react';
 import {
   buildDefaultLobbyPlan,
   getDefaultMoveForPokemon,
   MEGA_ALLY_BOOSTS,
   POKEMON_MAP,
-  simulateLobbyPlan,
+  savedTeamToBoxSlots,
   type BattleConfig,
   type LobbyPlanConfig,
   type Pokemon,
@@ -19,6 +19,7 @@ import { MonteCarloSummaryCard } from '../MonteCarloSummaryCard';
 import { PokemonPicker } from '../PokemonPicker';
 import { renderLobbyShareCardPng } from './lobbyShareCard';
 import { lobbyPlanFromHash, lobbyPlanToHash } from './lobbyUrl';
+import { useLobbyWorker } from './useLobbyWorker';
 
 interface LobbyPlannerPanelProps {
   config: BattleConfig;
@@ -44,7 +45,7 @@ export const LobbyPlannerPanel: React.FC<LobbyPlannerPanelProps> = ({ config, sa
   const [cardSaved, setCardSaved] = useState(false);
 
   const boss = POKEMON_MAP[plan.bossId] ?? POKEMON_MAP[config.defenderId];
-  const lobbyResult = useMemo(() => simulateLobbyPlan(plan, { savedTeam, runs: 160 }), [plan, savedTeam]);
+  const { result: lobbyResult, isUpdating } = useLobbyWorker(plan, savedTeam, 160);
 
   const setGroupSize = (count: number) => {
     setPlan((prev) => {
@@ -81,7 +82,16 @@ export const LobbyPlannerPanel: React.FC<LobbyPlannerPanelProps> = ({ config, sa
 
   const handleCopyLobbyLink = async () => {
     if (typeof window === 'undefined') return;
-    const hash = lobbyPlanToHash(plan);
+    // Embed Box snapshots for any trainer using their Box so the shared URL reproduces identically.
+    const portablePlan: LobbyPlanConfig = {
+      ...plan,
+      trainers: plan.trainers.map((tr) =>
+        tr.useBox && !tr.boxSlots?.length && savedTeam.length > 0
+          ? { ...tr, boxSlots: savedTeamToBoxSlots(savedTeam) }
+          : tr
+      ),
+    };
+    const hash = lobbyPlanToHash(portablePlan);
     const url = `${window.location.origin}${window.location.pathname}${hash}`;
     try {
       window.history.replaceState(null, '', `${window.location.pathname}${hash}`);
@@ -194,7 +204,7 @@ export const LobbyPlannerPanel: React.FC<LobbyPlannerPanelProps> = ({ config, sa
         {/* Live Verdict & Relobby Strategy */}
         {lobbyResult && (
           <div className="space-y-3">
-            <MonteCarloSummaryCard mc={lobbyResult.mc} isUpdating={false} locale={locale} />
+            <MonteCarloSummaryCard mc={lobbyResult.mc} isUpdating={isUpdating} locale={locale} />
             <div className="rounded-[14px] border border-sky-500/25 bg-sky-500/8 px-4 py-2.5 text-xs text-slate-800 dark:text-slate-100">
               <strong className="text-sky-700 dark:text-sky-300">{l.relobbyTitle}:</strong>{' '}
               {l.relobbyAdvice[lobbyResult.relobbyAdvice]}
@@ -251,7 +261,12 @@ export const LobbyPlannerPanel: React.FC<LobbyPlannerPanelProps> = ({ config, sa
                     <input
                       type="checkbox"
                       checked={Boolean(tr.useBox)}
-                      onChange={(e) => updateTrainer(idx, { useBox: e.target.checked })}
+                      onChange={(e) =>
+                        updateTrainer(idx, {
+                          useBox: e.target.checked,
+                          boxSlots: e.target.checked ? savedTeamToBoxSlots(savedTeam) : undefined,
+                        })
+                      }
                       className="rounded border-slate-400 text-sky-600 focus:ring-sky-500"
                     />
                     <span>

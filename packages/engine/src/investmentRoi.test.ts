@@ -22,7 +22,7 @@ describe('investmentRoi pure engine', () => {
     expect(to50.stardust).toBeGreaterThan(to40.stardust);
     expect(to50.xlCandy).toBe(296);
     expect(to40.gainPer100kDust).toBeGreaterThan(to50.gainPer100kDust);
-    expect(to50.verdict).toBe('luxury_xl');
+    expect(to50.verdict).toBe('xl_tier');
   });
 
   it('computes Elite TM marginal gain for legacy moves like Mewtwo Psystrike', () => {

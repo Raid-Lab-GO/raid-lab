@@ -57,16 +57,17 @@ export const MonteCarloSummaryCard: React.FC<MonteCarloSummaryCardProps> = ({ mc
             <div className="font-mono text-lg font-bold tabular-nums text-slate-900 dark:text-white">
               {(mc.winRate * 100).toFixed(0)}%
             </div>
+            <div className="font-mono text-[10px] tabular-nums text-slate-500 dark:text-slate-400">
+              {v2.mcWinsOf(mc.wins, mc.runs)}
+            </div>
           </div>
           <div>
             <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{v2.mcTimeLeft}</div>
             <div className="font-mono text-lg font-bold tabular-nums text-slate-900 dark:text-white">
-              {mc.timeRemaining.p50 >= 0
-                ? `+${mc.timeRemaining.p50.toFixed(0)}s`
-                : `${mc.timeRemaining.p50.toFixed(0)}s`}
+              {mc.wins > 0 ? `+${mc.timeRemaining.p50.toFixed(0)}s` : '—'}
             </div>
             <div className="font-mono text-[10px] tabular-nums text-slate-500 dark:text-slate-400">
-              {v2.mcRange(mc.timeRemaining.p10, mc.timeRemaining.p90)}
+              {mc.wins > 0 ? v2.mcRange(mc.timeRemaining.p10, mc.timeRemaining.p90) : v2.mcNoWins}
             </div>
           </div>
           <div>

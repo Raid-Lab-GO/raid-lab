@@ -2,7 +2,7 @@
 import { sanitizeLobbyPlan, type LobbyPlanConfig } from '@raid-lab/engine';
 
 const LOBBY_HASH_PARAM = 'l';
-const MAX_LOBBY_HASH = 4096;
+const MAX_LOBBY_HASH = 8192;
 
 function toBase64Url(text: string): string {
   const bytes = new TextEncoder().encode(text);

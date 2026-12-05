@@ -21,7 +21,7 @@ export function useMonteCarloWorker(
     try {
       const worker = new Worker(new URL('./monteCarlo.worker.ts', import.meta.url), { type: 'module' });
       worker.onmessage = (event: MessageEvent<MonteCarloWorkerResponse>) => {
-        if (event.data.requestId !== reqIdRef.current) return;
+        if (event.data.kind !== 'raid' || event.data.requestId !== reqIdRef.current) return;
         setState({ result: event.data.result, isUpdating: false });
       };
       workerRef.current = worker;
@@ -41,7 +41,7 @@ export function useMonteCarloWorker(
     const worker = workerRef.current;
     if (worker) {
       setState((prev) => ({ ...prev, isUpdating: true }));
-      const payload: MonteCarloWorkerRequest = { requestId, scenario };
+      const payload: MonteCarloWorkerRequest = { kind: 'raid', requestId, scenario };
       worker.postMessage(payload);
       return;
     }

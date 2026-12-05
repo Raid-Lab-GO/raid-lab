@@ -98,22 +98,58 @@ describe('Monte Carlo deterministic seeded simulator (Overlay G)', () => {
     expect(subdued.timeToWin.mean).toBeLessThan(enraged.timeToWin.mean);
   });
 
-  it('models Super Mega shields slowing clear speed', () => {
-    const noShield = simulateRaidMonteCarlo({
+  it('enforces official Super Mega shield rule (Mega-eligible only, max 1 per trainer)', () => {
+    const megaConfig = machampVsTyranitar({
+      raidTier: '5',
+      attackerId: 'lucario_mega',
+      atkFastId: 'FORCE_PALM',
+      atkChargedId: 'AURA_SPHERE',
+    });
+    const nonMegaShielded = simulateRaidMonteCarlo({
       config: machampVsTyranitar({ raidTier: '5' }),
       trainerCount: 2,
-      runs: 50,
+      runs: 40,
+      seed: 12,
+      superMegaShields: 2,
+    })!;
+    const nonMegaNoShield = simulateRaidMonteCarlo({
+      config: machampVsTyranitar({ raidTier: '5' }),
+      trainerCount: 2,
+      runs: 40,
       seed: 12,
       superMegaShields: 0,
     })!;
-    const shielded = simulateRaidMonteCarlo({
-      config: machampVsTyranitar({ raidTier: '5' }),
+    // Non-Mega cannot break shields, so TTW rises substantially (~2x).
+    expect(nonMegaShielded.timeToWin.mean).toBeGreaterThan(nonMegaNoShield.timeToWin.mean * 1.5);
+
+    // 2 Mega trainers can break 2 shields (1 each), but cannot break 4 shields (2 remain unbroken).
+    const megaTwoShields = simulateRaidMonteCarlo({
+      config: megaConfig,
       trainerCount: 2,
-      runs: 50,
+      runs: 40,
       seed: 12,
-      superMegaShields: 6,
+      superMegaShields: 2,
     })!;
-    expect(shielded.timeToWin.mean).toBeGreaterThan(noShield.timeToWin.mean);
+    const megaFourShields = simulateRaidMonteCarlo({
+      config: megaConfig,
+      trainerCount: 2,
+      runs: 40,
+      seed: 12,
+      superMegaShields: 4,
+    })!;
+    expect(megaFourShields.timeToWin.mean).toBeGreaterThan(megaTwoShields.timeToWin.mean * 1.4);
+  });
+
+  it('computes timeRemaining strictly over winning runs and zeroes it when wins === 0', () => {
+    const guaranteedLoss = simulateRaidMonteCarlo({
+      config: machampVsTyranitar({ raidTier: '6', atkLevel: 20 }),
+      trainerCount: 1,
+      runs: 20,
+      seed: 5,
+    })!;
+    expect(guaranteedLoss.wins).toBe(0);
+    expect(guaranteedLoss.winRate).toBe(0);
+    expect(guaranteedLoss.timeRemaining).toEqual({ p10: 0, p50: 0, p90: 0, mean: 0 });
   });
 
   it('returns null for invalid IDs and stays finite under degenerate inputs', () => {

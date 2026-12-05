@@ -13,7 +13,7 @@ export const dexDetailStringsEN = {
     statAttack: 'Attack',
     statDefense: 'Defense',
     statStamina: 'Stamina (HP)',
-    maxCpTitle: 'Max CP Table (100% IV)',
+    maxCpTitle: 'CP Table (10/10/10 & 15/15/15)',
     contextCol: 'Context',
     matchupsTitle: 'Weaknesses & Resistances',
     doubleWeak: 'Double Weak (2.56×)',

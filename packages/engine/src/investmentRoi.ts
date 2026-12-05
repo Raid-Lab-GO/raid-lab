@@ -40,7 +40,7 @@ export interface InvestmentRoiInput {
   partyPower?: number;
 }
 
-export type RoiVerdict = 'high_roi' | 'balanced' | 'luxury_xl' | 'already_reached';
+export type RoiVerdict = 'high_roi' | 'balanced' | 'xl_tier' | 'already_reached';
 
 export interface UpgradeMilestoneRoi {
   id: 'to30' | 'to40' | 'to50';
@@ -84,8 +84,7 @@ export interface InvestmentRoiResult {
 
 interface BenchmarkBoss {
   boss: Pokemon;
-  fastId: string;
-  chargedId: string;
+  movesets: readonly { fastId: string; chargedId: string }[];
 }
 
 function getBenchmarkBosses(): BenchmarkBoss[] {
@@ -93,9 +92,11 @@ function getBenchmarkBosses(): BenchmarkBoss[] {
   for (const id of META_BENCHMARK_BOSS_IDS) {
     const boss = POKEMON_MAP[id];
     if (!boss) continue;
-    const movesets = getBossMovesets(boss);
+    const movesets = getBossMovesets(boss)
+      .slice(0, 3)
+      .map((m) => ({ fastId: m.fast.id, chargedId: m.charged.id }));
     if (movesets.length === 0) continue;
-    out.push({ boss, fastId: movesets[0].fast.id, chargedId: movesets[0].charged.id });
+    out.push({ boss, movesets });
   }
   return out;
 }
@@ -110,31 +111,35 @@ function edpsVsBoss(
   partyPower: number,
   target: BenchmarkBoss
 ): number {
-  const cfg: BattleConfig = {
-    attackerId: pokemon.id,
-    defenderId: target.boss.id,
-    atkLevel: level,
-    atkIV: ivs[0],
-    defIV: ivs[1],
-    staIV: ivs[2],
-    atkFastId: fastId,
-    atkChargedId: chargedId,
-    atkShadow: isShadow,
-    defType1: target.boss.types[0],
-    defType2: target.boss.types[1] ?? '',
-    defFastId: target.fastId,
-    defChargedId: target.chargedId,
-    bossShadow: false,
-    raidTier: '5',
-    customHp: 15000,
-    weather: 'none',
-    friendship: 1,
-    megaAllyBoost: 1,
-    partyPower,
-    adventureEffect: 'none',
-    dodgeBoss: 1,
-  };
-  return calculateRaidBattle(cfg)?.edps ?? 0;
+  let sum = 0;
+  for (const ms of target.movesets) {
+    const cfg: BattleConfig = {
+      attackerId: pokemon.id,
+      defenderId: target.boss.id,
+      atkLevel: level,
+      atkIV: ivs[0],
+      defIV: ivs[1],
+      staIV: ivs[2],
+      atkFastId: fastId,
+      atkChargedId: chargedId,
+      atkShadow: isShadow,
+      defType1: target.boss.types[0],
+      defType2: target.boss.types[1] ?? '',
+      defFastId: ms.fastId,
+      defChargedId: ms.chargedId,
+      bossShadow: false,
+      raidTier: '5',
+      customHp: 15000,
+      weather: 'none',
+      friendship: 1,
+      megaAllyBoost: 1,
+      partyPower,
+      adventureEffect: 'none',
+      dodgeBoss: 1,
+    };
+    sum += calculateRaidBattle(cfg)?.edps ?? 0;
+  }
+  return target.movesets.length > 0 ? sum / target.movesets.length : 0;
 }
 
 function meanEdps(
@@ -182,7 +187,7 @@ function buildMilestone(
   const gainPct = before > 0 ? ((after - before) / before) * 100 : 0;
   const gainPer100kDust = cost.stardust > 0 ? (gainPct / cost.stardust) * 100_000 : 0;
   const verdict: RoiVerdict =
-    id === 'to50' && cost.xlCandy > 0 ? 'luxury_xl' : gainPer100kDust >= 4 ? 'high_roi' : 'balanced';
+    id === 'to50' && cost.xlCandy > 0 ? 'xl_tier' : gainPer100kDust >= 4 ? 'high_roi' : 'balanced';
 
   return {
     id,

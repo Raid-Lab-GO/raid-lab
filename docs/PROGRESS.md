@@ -12,8 +12,8 @@
 ## Resume from here
 
 - Use the GitHub `main` branch as the integration baseline. Local `main` tracks `origin/main` directly.
-- Phases 0 through 5, automated WCAG 2.2 AA scanning (`@axe-core/playwright`), and the scheduled GitHub Actions runs (`data-refresh.yml`, `events-refresh.yml` and `weekly-digest.yml`) are verified and integrated.
-- Next up in [the roadmap](decisions/roadmap.md): **Phase R2 (Authentic Visual Identity, Official Type Icons & Pokédex Redesign)**, followed by **Phase R3 (Shareable Lobby Planner & 30-Second Battle Protocol)**, **Phase R4 (Investment ROI Planner & Zero-Friction Box)**, **Phase R5 (Max Battle Tactical Studio)**, and **Phase R6 (Actionable Weekly Digest Portal & Offline Field PWA)**. Optional accounts and cloud sync remain deferred to **Phase 9**.
+- Phases 0 through 5, **Phases R0 through R6 (Strategic Pivot)**, and Pre-PR hardening are implemented on `feat/r6-weekly-plan-and-pwa` (stacked cleanly off `main` `39dad51`) and ready for PR CI (including Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA) and merge into `main`.
+- Post-deploy next steps: collect live DialgaDex numerical comparison pairs for external math calibration and evaluate optional accounts/cloud sync in **Phase 9**.
 - Start the next session from the Raid Lab repository root so ai-memory applies the `raid-lab/hiagoyanes-raid-lab` scope. See [AI memory](ai-memory.md) for capture and queue recovery.
 
 ## Deferred verification

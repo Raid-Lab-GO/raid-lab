@@ -1,4 +1,4 @@
-// Official Pokémon GO circular type emblems: palette, vector glyphs and pt-BR/en labels.
+// Vector type emblems inspired by Pokémon GO circular type badges: palette, glyphs and pt-BR/en labels.
 import React from 'react';
 import type { PokemonType } from '@raid-lab/engine/types';
 import { normalizeType } from '@raid-lab/engine';
@@ -25,7 +25,7 @@ export const TYPE_META: Record<PokemonType, { color: string; bgTint: string; lab
   Fairy: { color: '#EE90E6', bgTint: 'rgba(238, 144, 230, 0.14)', labelPt: 'Fada' },
 };
 
-/** Faithful vector glyphs matching the 18 official Pokémon GO type emblems. */
+/** Original vector glyphs inspired by the 18 Pokémon GO circular type emblems. */
 function TypeGlyph({ type }: { type: PokemonType }) {
   switch (type) {
     case 'Normal':

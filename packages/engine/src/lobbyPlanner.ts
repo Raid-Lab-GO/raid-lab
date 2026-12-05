@@ -19,9 +19,14 @@ export interface LobbyTrainerConfig {
   chargedMoveId: string;
   isShadow: boolean;
   useBox?: boolean;
+  /** Embedded snapshot of up to 6 Box slots so shared #l= links reproduce identically across browsers. */
+  boxSlots?: MonteCarloRosterSlot[];
 }
 
+export const LOBBY_SCHEMA_VERSION = 1;
+
 export interface LobbyPlanConfig {
+  schemaVersion?: number;
   bossId: string;
   raidTier: RaidTier;
   customHp: number;
@@ -56,6 +61,7 @@ export function buildDefaultLobbyPlan(config: BattleConfig): LobbyPlanConfig {
     ? (config.megaAllyBoost as 1 | 1.1 | 1.3)
     : 1;
   return {
+    schemaVersion: LOBBY_SCHEMA_VERSION,
     bossId: config.defenderId,
     raidTier: config.raidTier,
     customHp: config.customHp,
@@ -96,6 +102,52 @@ export function buildDefaultLobbyPlan(config: BattleConfig): LobbyPlanConfig {
 function snapLevel(lv: number, fallback: number): number {
   if (!Number.isFinite(lv)) return fallback;
   return Math.round(Math.min(51, Math.max(1, lv)) * 2) / 2;
+}
+
+function clampIv(v: unknown): number {
+  if (typeof v !== 'number' || !Number.isFinite(v)) return 15;
+  return Math.min(15, Math.max(0, Math.round(v)));
+}
+
+/** Convert up to 6 saved Box entries into a portable MonteCarloRosterSlot snapshot. */
+export function savedTeamToBoxSlots(savedTeam: readonly SavedTeamPokemon[]): MonteCarloRosterSlot[] {
+  return savedTeam.slice(0, BATTLE.partySize).map((m) => ({
+    pokemonId: m.pokemonId,
+    level: snapLevel(m.level, 40),
+    ivs: [clampIv(m.atkIV), clampIv(m.defIV), clampIv(m.staIV)],
+    fastMoveId: m.fastMoveId,
+    chargedMoveId: m.chargedMoveId,
+    isShadow: Boolean(m.isShadow),
+  }));
+}
+
+function sanitizeBoxSlots(raw: unknown): MonteCarloRosterSlot[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const clean: MonteCarloRosterSlot[] = [];
+  for (const item of raw.slice(0, BATTLE.partySize)) {
+    if (!item || typeof item !== 'object') continue;
+    const s = item as Record<string, unknown>;
+    if (
+      typeof s.pokemonId !== 'string' ||
+      !Object.hasOwn(POKEMON_MAP, s.pokemonId) ||
+      typeof s.fastMoveId !== 'string' ||
+      !Object.hasOwn(MOVES_MAP, s.fastMoveId) ||
+      typeof s.chargedMoveId !== 'string' ||
+      !Object.hasOwn(MOVES_MAP, s.chargedMoveId)
+    ) {
+      continue;
+    }
+    const rawIvs = Array.isArray(s.ivs) ? s.ivs : [];
+    clean.push({
+      pokemonId: s.pokemonId,
+      level: snapLevel(typeof s.level === 'number' ? s.level : 40, 40),
+      ivs: [clampIv(rawIvs[0]), clampIv(rawIvs[1]), clampIv(rawIvs[2])],
+      fastMoveId: s.fastMoveId,
+      chargedMoveId: s.chargedMoveId,
+      isShadow: typeof s.isShadow === 'boolean' ? s.isShadow : false,
+    });
+  }
+  return clean.length > 0 ? clean : undefined;
 }
 
 /** Sanitize untrusted LobbyPlanConfig from URL hashes or storage (D6.03). */
@@ -160,6 +212,8 @@ export function sanitizeLobbyPlan(input: unknown, fallback: LobbyPlanConfig): Lo
           : defaultTrainer.chargedMoveId;
       const label =
         typeof item.label === 'string' && item.label.trim().length > 0 ? item.label.trim().slice(0, 24) : `P${idx + 1}`;
+      const useBox = typeof item.useBox === 'boolean' ? item.useBox : false;
+      const boxSlots = useBox ? sanitizeBoxSlots(item.boxSlots) : undefined;
       return {
         id: `t${idx + 1}`,
         label,
@@ -168,11 +222,13 @@ export function sanitizeLobbyPlan(input: unknown, fallback: LobbyPlanConfig): Lo
         fastMoveId,
         chargedMoveId,
         isShadow: typeof item.isShadow === 'boolean' ? item.isShadow : false,
-        useBox: typeof item.useBox === 'boolean' ? item.useBox : false,
+        useBox,
+        ...(boxSlots ? { boxSlots } : {}),
       };
     });
 
   return {
+    schemaVersion: LOBBY_SCHEMA_VERSION,
     bossId,
     raidTier,
     customHp,
@@ -190,16 +246,11 @@ export function sanitizeLobbyPlan(input: unknown, fallback: LobbyPlanConfig): Lo
 }
 
 function toTrainerRoster(trainer: LobbyTrainerConfig, savedTeam?: SavedTeamPokemon[]): MonteCarloTrainerRoster {
+  if (trainer.useBox && trainer.boxSlots && trainer.boxSlots.length > 0) {
+    return { roster: trainer.boxSlots.slice(0, BATTLE.partySize) };
+  }
   if (trainer.useBox && savedTeam && savedTeam.length > 0) {
-    const boxSlots: MonteCarloRosterSlot[] = savedTeam.slice(0, BATTLE.partySize).map((m) => ({
-      pokemonId: m.pokemonId,
-      level: m.level,
-      ivs: [m.atkIV, m.defIV, m.staIV],
-      fastMoveId: m.fastMoveId,
-      chargedMoveId: m.chargedMoveId,
-      isShadow: m.isShadow,
-    }));
-    return { roster: boxSlots };
+    return { roster: savedTeamToBoxSlots(savedTeam) };
   }
   return {
     roster: [

@@ -13,7 +13,7 @@ export const dexDetailStringsPT = {
     statAttack: 'Ataque',
     statDefense: 'Defesa',
     statStamina: 'PS (Stamina)',
-    maxCpTitle: 'Tabela de PC Máximo (100% IV)',
+    maxCpTitle: 'Tabela de PC (10/10/10 e 15/15/15)',
     contextCol: 'Contexto',
     matchupsTitle: 'Fraquezas e Resistências',
     doubleWeak: 'Fraqueza Dupla (2.56×)',

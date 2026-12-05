@@ -1,7 +1,7 @@
 // Phase R4 Investment ROI Planner & Zero-Friction Box strings (en).
 export const roiStringsEN = {
   roi: {
-    navRoiBox: 'ROI & Box',
+    navRoiBox: 'Investments',
     tabLabel: 'Investment ROI',
     pageTitle: 'Investment ROI Planner — Stardust, Candy XL & Elite TM | RaidLab',
     pageDescription:
@@ -17,7 +17,7 @@ export const roiStringsEN = {
     variantPurified: 'Purified',
     movesetLabel: 'Moveset',
     partyPowerLabel: 'Party Power',
-    metaCoverageTitle: 'Meta Coverage Index',
+    metaCoverageTitle: 'Type Coverage in Sample (19 T5 Bosses)',
     metaCoverageSummary: (covered: number, total: number, pct: number) =>
       `Super effective against ${covered} of ${total} benchmark T5 bosses (${pct.toFixed(0)}%)`,
     eliteTmTitle: 'Elite TM Impact',
@@ -34,7 +34,7 @@ export const roiStringsEN = {
     verdicts: {
       high_roi: 'High ROI · Priority',
       balanced: 'Balanced',
-      luxury_xl: 'Luxury / Candy XL',
+      xl_tier: 'Requires Candy XL',
       already_reached: 'Already reached',
     },
     boxCopySearch: 'Copy Team Search String',
@@ -43,6 +43,6 @@ export const roiStringsEN = {
     boxImportJson: 'Import JSON',
     boxImportedCount: (n: number) => `Imported ${n} Pokémon into your local Box.`,
     boxImportError: 'Invalid RaidLab Box JSON file.',
-    boxLocalBadge: '100% Web · 0% Overlay · Stored locally only',
+    boxLocalBadge: 'In-browser · No overlay · No account access',
   },
 } as const;

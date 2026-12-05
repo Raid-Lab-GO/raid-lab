@@ -1,7 +1,7 @@
 // Phase R4 Investment ROI Planner & Zero-Friction Box strings (pt-BR).
 export const roiStringsPT = {
   roi: {
-    navRoiBox: 'ROI & Box',
+    navRoiBox: 'Investimentos',
     tabLabel: 'ROI de Investimento',
     pageTitle: 'Planejador de ROI de Investimento — Poeira Estelar, Doce GG e MT de Elite | RaidLab',
     pageDescription:
@@ -17,7 +17,7 @@ export const roiStringsPT = {
     variantPurified: 'Purificado',
     movesetLabel: 'Conjunto de ataques',
     partyPowerLabel: 'Poder de Grupo',
-    metaCoverageTitle: 'Índice de Cobertura de Meta',
+    metaCoverageTitle: 'Cobertura de tipos na amostra (19 chefes T5)',
     metaCoverageSummary: (covered: number, total: number, pct: number) =>
       `Super eficaz contra ${covered} de ${total} chefes T5 de referência (${pct.toFixed(0)}%)`,
     eliteTmTitle: 'Impacto do MT de Elite',
@@ -34,7 +34,7 @@ export const roiStringsPT = {
     verdicts: {
       high_roi: 'Alto ROI · Prioridade',
       balanced: 'Equilibrado',
-      luxury_xl: 'Luxo / Doce GG',
+      xl_tier: 'Exige Doce GG',
       already_reached: 'Já atingido',
     },
     boxCopySearch: 'Copiar Search String do Time',
@@ -43,6 +43,6 @@ export const roiStringsPT = {
     boxImportJson: 'Importar JSON',
     boxImportedCount: (n: number) => `${n} Pokémon importados para sua Box local.`,
     boxImportError: 'Arquivo JSON inválido para a Box do RaidLab.',
-    boxLocalBadge: '100% Web · 0% Overlay · Salvo só no navegador',
+    boxLocalBadge: 'No navegador · Sem overlay · Sem acesso à conta',
   },
 } as const;
