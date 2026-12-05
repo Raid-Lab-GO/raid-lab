@@ -147,7 +147,7 @@ test('renders Pokédex, trailing-slash canonicals, Lucky PvP Rank #1, Tools tabs
   await expect(page.getByText('#0006').first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Linha Evolutiva' })).toBeVisible();
   await expect(page.locator('a[href="/pt/dex/charmander/"]')).toBeVisible();
-  await expect(page.locator('a[href="/pt/dex/charizard_mega_y/"]')).toBeVisible();
+  await expect(page.locator('a[href="/pt/dex/charizard_mega_y/"]').first()).toBeVisible();
 
   await page.goto('/pt/dex/rayquaza_mega/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Rayquaza');
