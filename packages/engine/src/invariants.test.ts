@@ -125,6 +125,8 @@ describe('Overlay G — monotonicity and algebraic conservation invariants', () 
     const mega11 = calculateRaidBattle(machampVsTyranitar({ megaAllyBoost: 1.1 }))!;
     const mega13 = calculateRaidBattle(machampVsTyranitar({ megaAllyBoost: 1.3 }))!;
     const party2 = calculateRaidBattle(machampVsTyranitar({ partyPower: 2 }))!;
+    const party3 = calculateRaidBattle(machampVsTyranitar({ partyPower: 3 }))!;
+    const party4 = calculateRaidBattle(machampVsTyranitar({ partyPower: 4 }))!;
 
     expect(shadow.dps).toBeGreaterThan(base.dps);
     expect(shadow.ttf).toBeLessThan(base.ttf);
@@ -133,6 +135,9 @@ describe('Overlay G — monotonicity and algebraic conservation invariants', () 
     expect(mega13.dps).toBeGreaterThan(mega11.dps);
     expect(mega11.dps).toBeGreaterThan(base.dps);
     expect(party2.dps).toBeGreaterThan(base.dps);
+    expect(party3.dps).toBeGreaterThanOrEqual(party2.dps);
+    expect(party4.dps).toBeGreaterThanOrEqual(party3.dps);
+    expect(base.edps).toBeLessThanOrEqual(base.dps);
   });
 
   it('Power-up resource costs satisfy exact path additivity across intermediate levels', () => {

@@ -20,15 +20,15 @@ export const METHOD: Record<Locale, { title: string; intro: string; sections: Me
           formula: 'dano = ⌊0,5 × poder × ATK ÷ DEF × multiplicadores⌋ + 1',
           paragraphs: [
             'ATK e DEF já incluem o multiplicador de CP do nível (tabela completa de 1 a 51, com meios níveis). O chefe usa IVs 15/15/15 e o multiplicador do nível da reide.',
-            'Multiplicadores: STAB 1,2×; eficácia de tipo (1,6× ou 0,625× por tipo); clima 1,2× só para os tipos que o clima favorece (vale para o chefe também); amizade de 1,03× a 1,12×; Mega 1,3× no mesmo tipo e 1,1× nos demais; Sombroso 1,2× de ataque e 0,833× de defesa.',
+            'Multiplicadores: STAB 1,2× (também aplicado ao Chefe); eficácia de tipo (1,6× ou 0,625× por tipo); clima 1,2× só para os tipos que o clima favorece (vale para o Chefe também); amizade de 1,03× a 1,12×; Mega aliada 1,3× no mesmo tipo e 1,1× nos demais (Megas não aplicam o bônus em si mesmos); Sombroso 1,2× de ataque e 0,833× de defesa.',
           ],
         },
         {
           title: 'Energia e DPS',
           paragraphs: [
-            'O atacante ganha energia com os Ataques Ágeis e com o dano recebido (0,5 de energia por PS perdido). A energia que sobra passa para o próximo carregado, então o DPS é uma média contínua, sem ciclos inteiros.',
+            'O atacante ganha energia com os Ataques Ágeis e com o dano recebido (0,5 de energia por PS perdido). O modelo calibrado desconta a energia desperdiçada ao desmaiar (média de metade do custo do carregado) e calcula o eDPS incluindo 2,5s médios de troca/relobby por Pokémon.',
             'Se você escolher esquivar, cada carregado do chefe causa 75% menos dano, mas custa 0,5s sem atacar.',
-            'Poder de Grupo é tratado como a fração dos carregados que saem dobrados. "Todos" é o teto otimista; a taxa real depende do tamanho do grupo e não é pública.',
+            'Poder de Grupo (2 a 4 jogadores) carrega a cada 18 Ataques Ágeis do grupo (9/jogador em dupla, 6 em trio, 4,5 em quarteto) e dobra (2×) o próximo carregado. Além disso, rodamos 200 simulações Monte Carlo discretas com semente determinística para estimar taxa de vitória, sobra P10–P90 e Estimator.',
           ],
         },
         {
@@ -65,15 +65,15 @@ export const METHOD: Record<Locale, { title: string; intro: string; sections: Me
           formula: 'damage = ⌊0.5 × power × ATK ÷ DEF × multipliers⌋ + 1',
           paragraphs: [
             'ATK and DEF include the CP multiplier for the level (full table from 1 to 51, half levels included). The boss uses 15/15/15 IVs and the raid tier multiplier.',
-            'Multipliers: STAB 1.2×; type effectiveness (1.6× or 0.625× per type); weather 1.2× only for the types it boosts (bosses too); friendship 1.03× to 1.12×; Mega 1.3× same type and 1.1× otherwise; Shadow 1.2× attack and 0.833× defense.',
+            'Multipliers: STAB 1.2× (applied to the Boss too); type effectiveness (1.6× or 0.625× per type); weather 1.2× only for the types it boosts (bosses too); friendship 1.03× to 1.12×; ally Mega 1.3× same type and 1.1× otherwise (Megas never self-boost); Shadow 1.2× attack and 0.833× defense.',
           ],
         },
         {
           title: 'Energy and DPS',
           paragraphs: [
-            'The attacker gains energy from fast moves and from damage taken (0.5 energy per HP lost). Leftover energy carries over, so DPS is a continuous average rather than whole cycles.',
+            'The attacker gains energy from fast moves and from damage taken (0.5 energy per HP lost). The calibrated model deducts expected energy lost on fainting (half the charged move cost on average) and reports eDPS including 2.5s average swap/relobby downtime per life.',
             'If you dodge, each boss charged move deals 75% less damage but costs 0.5s of attack time.',
-            'Party Power is the share of charged moves that land doubled. "All" is the optimistic ceiling; the real rate depends on party size and is not public.',
+            'Party Power (2–4 players) charges every 18 party Fast Attacks (9/trainer in duo, 6 in trio, 4.5 in quad) and doubles (2×) the next charged move. We also run 200 deterministic seeded Monte Carlo discrete simulations in a Web Worker to report win rate, P10–P90 time remaining, and Estimator.',
           ],
         },
         {

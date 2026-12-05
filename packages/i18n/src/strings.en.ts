@@ -1,4 +1,5 @@
 import { eventsStringsEN } from './events/strings.en';
+import { raidV2StringsEN } from './raidV2/strings.en';
 // English UI strings. Keep the keys in step with strings.pt.ts.
 import type { WeatherCondition } from '@raid-lab/engine/types';
 
@@ -456,6 +457,7 @@ export const EN_STRINGS = {
     commandCenterAllEvents: 'View full schedule & all raid tiers →',
   },
   ...eventsStringsEN,
+  ...raidV2StringsEN,
   dexDetail: {
     cpLv15: 'Research (Lv. 15)',
     cpLv20: 'Raid / Egg (Lv. 20)',

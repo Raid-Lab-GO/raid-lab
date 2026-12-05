@@ -60,13 +60,12 @@ export function getMegaBoostTypes(pokemon: Pokemon): PokemonType[] | null {
 export const MEGA_ALLY_BOOSTS = [1, MEGA_BOOST_OTHER_TYPE, MEGA_BOOST_SAME_TYPE] as const;
 
 /**
- * Mega boost for one move. The attacker boosts itself when it is a Mega; an
- * ally Mega adds the boost the player picked (1.1x, or 1.3x when it shares the
- * move's type). Boosts don't stack, so the higher of the two applies.
+ * Mega boost for one move. In Pokémon GO, a Mega or Primal never boosts its
+ * own attacks — it only boosts other trainers in the lobby. Therefore, an
+ * attacker receives a Mega boost strictly from an ally Mega (`allyBoost`: 1,
+ * 1.1 or 1.3).
  */
-export function getMegaMultiplier(moveType: string, attacker: Pokemon, allyBoost = 1): number {
-  const selfTypes = getMegaBoostTypes(attacker);
-  let self = 1;
-  if (selfTypes) self = selfTypes.includes(normalizeType(moveType)) ? MEGA_BOOST_SAME_TYPE : MEGA_BOOST_OTHER_TYPE;
-  return Math.max(self, allyBoost);
+export function getMegaMultiplier(_moveType: string, _attacker: Pokemon, allyBoost = 1): number {
+  if (!Number.isFinite(allyBoost) || allyBoost < 1) return 1;
+  return Math.min(MEGA_BOOST_SAME_TYPE, allyBoost);
 }

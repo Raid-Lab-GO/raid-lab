@@ -49,5 +49,7 @@ export interface Move {
   power: number;
   energy: number;
   duration: number;
+  damageWindowStart?: number;
+  damageWindowEnd?: number;
   category: 'fast' | 'charged';
 }

@@ -1,4 +1,5 @@
 import { eventsStringsPT } from './events/strings.pt';
+import { raidV2StringsPT } from './raidV2/strings.pt';
 // Portuguese (pt-BR) UI strings. Use the game's own pt-BR terms (see AGENTS.md).
 import type { WeatherCondition } from '@raid-lab/engine/types';
 
@@ -458,6 +459,7 @@ export const PT_STRINGS = {
     commandCenterAllEvents: 'Ver agenda completa e todas as reides →',
   },
   ...eventsStringsPT,
+  ...raidV2StringsPT,
   dexDetail: {
     cpLv15: 'Pesquisa (Nv. 15)',
     cpLv20: 'Reide / Ovo (Nv. 20)',

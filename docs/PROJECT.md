@@ -9,7 +9,7 @@ Canonical project reference (`docs/PROJECT.md`), maintained in sync with the cod
 - **Operational Mode:** Brownfield Evolutionary Monorepo (Modes 2, 4, 9 — Feature, Refactoring/Hardening, Day-2 Maintenance). Part IV (`[PREF]` default greenfield stack) is **excluded** in favor of established repository conventions.
 - **Ceremony Profile:** **`P1` (Low Operational Risk — Static-First, Zero PII)** through Phase 8; escalates to **`P2` (Operational Multi-User Product)** only if optional OAuth, cloud sync, and community forum are activated in Phase 9 (currently deferred).
 - **9 Risk Dimensions Triage:**
-  1. *Technical / Algorithmic Complexity:* **High** — deterministic PvE cycle/scenario modeling, 1,754-species counter ranking, 4,096-spread PvP Stat Product ranking, client-side Canvas pixel sampling (`Overlay G` active).
+  1. *Technical / Algorithmic Complexity:* **High** — hybrid PvE battle engine (calibrated analytical `eDPS` + deterministic seeded Monte Carlo discrete simulator in Web Worker), 1,754-species counter ranking, 4,096-spread PvP Stat Product ranking, client-side Canvas pixel sampling (`Overlay G` active).
   2. *Data Sensitivity:* **Low** (zero server-side PII; Poke Genie CSVs and screenshots stay 100% in browser memory/`localStorage`; cookieless aggregate analytics via Umami). Escalates to **Moderate** in Phases 4–5.
   3. *External Exposure:* **Moderate** — public web surface + client-side parsing of untrusted URL hashes (`#s=`), `localStorage`, CSV files (<=20 MB), and user screenshots.
   4. *Failure Impact:* **Low-Moderate** — non-commercial fan study/portfolio tool; inaccurate math harms user trust and portfolio credibility, mitigated via source-pinned tests and explicit estimate disclosures.
@@ -31,7 +31,7 @@ Canonical project reference (`docs/PROJECT.md`), maintained in sync with the cod
 
 ## 2. Problem, Actors, Scope & Anti-Scope (`Gate G1`)
 
-- **Problem (Job to Be Done):** Pokémon GO players currently jump across fragmented, ad-heavy English-only sites (*LeekDuck* for events, *GO Hub* for guides, *GO DB* for stats/moves, *Poke Genie* on mobile for IVs/teams). Raid Lab unifies fast, ad-free, source-verified tools and data in **official Brazilian Portuguese (`pt-BR`) and English (`en`)** on a near-zero-cost solo-maintainable architecture.
+- **Problem (Job to Be Done):** Pokémon GO players face fragmented, English-only, login-gated or paywalled tools (*Pokébattler* for Monte Carlo raid sims, *DialgaDex* for quick eDPS rankings without PT-BR, *Poke Genie* for mobile overlays, and scattered spreadsheets for Max Battles). Raid Lab positions itself as a **Tactical Raid & Max Battle Investment Planner** — 100% web, zero login, zero overlay, shareable by URL, and built natively in **official Brazilian Portuguese (`pt-BR`) and English (`en`)** on a `$0/month` static architecture.
 - **Actors:**
   - *Primary:* Mobile and desktop Pokémon GO trainers (Brazil & global) checking raid counters, Pokédex CP/weaknesses, PvP ranks, search strings, and team DPS in the field.
   - *Secondary:* Technical reviewers and engineers inspecting the open-source AI-assisted engineering architecture.
@@ -44,10 +44,9 @@ Canonical project reference (`docs/PROJECT.md`), maintained in sync with the cod
   - **Live Events & Max Lab (`/events`, `/max`):** Validated ScrapedDuck event schedule and 48h raid rotation with official fallback; deterministic 3-Pokémon Max Battle phase damage comparator and solo battle estimator.
   - **Guides, Weekly Digest & Engineering Showcase (`/guides`, `/engineering`):** Build-time MDX guides backed by `@raid-lab/engine`, bilingual architecture case study, and automated weekly editorial digest draft PRs.
 - **Explicit Anti-Scope (Out of Scope Now):**
-  - No monetization, ads, paywalls, billing, or third-party tracking cookies.
-  - No Niantic/PTC account login, game traffic interception, or spoofing utilities.
-  - No server-side screenshot uploads or user-hosted media uploads.
-  - User accounts, cloud team sync, and community forum remain deferred to **Phase 9** while Phases 5–8 focus on Pokémon-authentic visual redesign, high-resolution sprites, connected Pokédex evolution/form/Mega trees, deeper battle mechanics, accountless team export, breakpoints, and offline PWA support.
+  - No mandatory login, accounts, monetization, ads, paywalls, billing, or third-party tracking cookies.
+  - No Niantic/PTC account login, mobile screen overlays, game traffic interception, or spoofing utilities.
+  - No server-side screenshot uploads, runtime LLM calls, or backend database (`P2` cloud sync/forum remains deferred).
 
 ---
 

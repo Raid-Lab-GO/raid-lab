@@ -5,9 +5,9 @@ import { machampVsTyranitar } from './testFixtures';
 describe('rankAttackerMovesets', () => {
   const ranking = rankAttackerMovesets(machampVsTyranitar());
 
-  it('lists every fast × charged pair, best DPS first', () => {
+  it('lists every fast × charged pair, best eDPS first', () => {
     expect(ranking.length).toBe(3 * 8);
-    for (let i = 1; i < ranking.length; i++) expect(ranking[i - 1].dps).toBeGreaterThanOrEqual(ranking[i].dps);
+    for (let i = 1; i < ranking.length; i++) expect(ranking[i - 1].edps).toBeGreaterThanOrEqual(ranking[i].edps);
   });
 
   it('marks the selected moveset and Elite TM moves', () => {

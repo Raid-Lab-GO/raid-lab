@@ -20,7 +20,7 @@ describe('sanitizeTopCountersPrefs', () => {
       counterLevel: 50,
     });
     expect(out.filters).toEqual({ ...DEFAULT_TOP_COUNTERS_PREFS.filters, includeMega: false, includeShadow: false });
-    expect(out.sortBy).toBe('er');
+    expect(out.sortBy).toBe('edps');
     expect(out.counterLevel).toBe(50);
   });
 

@@ -75,6 +75,8 @@ export function calculateRaidBattle(config: BattleConfig): CalculationResult | n
     cycleDmg,
     cycleTime,
     dps: ev.dps,
+    edps: ev.edps,
+    effectivePartyMult: ev.effectivePartyMult,
     bossDps: ev.boss.dps,
     ttf: ev.ttf,
     tdo: ev.tdo,

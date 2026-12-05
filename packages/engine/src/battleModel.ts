@@ -14,21 +14,24 @@ export function bossPressure(
   bossFast: Move,
   bossCharged: Move,
   weather: WeatherCondition,
-  dodging: boolean
+  dodging: boolean,
+  bossTypes: PokemonType[] = []
 ): { dps: number; fastDmg: number; chargedDmg: number; chargedPerSec: number; fastEff: number; chargedEff: number } {
   const fastEff = getEffectiveness(bossFast.type, attackerTypes);
   const chargedEff = getEffectiveness(bossCharged.type, attackerTypes);
+  const fastStab = getSTAB(bossFast.type, bossTypes);
+  const chargedStab = getSTAB(bossCharged.type, bossTypes);
   const fastDmg = computeDamage(
     bossFast.power,
     bossAtk,
     attackerDef,
-    fastEff * getWeatherMultiplier(bossFast.type, weather)
+    fastStab * fastEff * getWeatherMultiplier(bossFast.type, weather)
   );
   const chargedDmg = computeDamage(
     bossCharged.power,
     bossAtk,
     attackerDef,
-    chargedEff * getWeatherMultiplier(bossCharged.type, weather) * (dodging ? BATTLE.dodgeDamageMult : 1)
+    chargedStab * chargedEff * getWeatherMultiplier(bossCharged.type, weather) * (dodging ? BATTLE.dodgeDamageMult : 1)
   );
   const p = BATTLE.bossChargedChance;
   const avgInterval =
@@ -134,6 +137,28 @@ export interface MatchupContext {
 
 export type BossPressure = ReturnType<typeof bossPressure>;
 
+/**
+ * Effective average charged-move multiplier from Party Power (1..2).
+ * Community-measured: 18 total party Fast Attacks charge Party Power (9/trainer
+ * in duo, 6 in trio, 4.5 in quad), doubling the next Charged Attack.
+ */
+export function computePartyPowerMultiplier(fastPerSec: number, chargedPerSec: number, partySize: number): number {
+  if (!Number.isFinite(partySize) || partySize <= 1) return 1;
+  const clampedParty = Math.min(4, Math.max(2, partySize));
+  const fastsPerTrainer = BATTLE.partyPowerFastMoves / clampedParty;
+  const chargesPerSec = Math.max(0, fastPerSec) / fastsPerTrainer;
+  const boostedShare = chargedPerSec > 0 ? Math.min(1, Math.max(0, chargesPerSec / chargedPerSec)) : 0;
+  return 1 + boostedShare;
+}
+
+/** Normalize Party Power player count (1 = off, 2..4 = party size), migrating legacy fractional values. */
+export function normalizePartyPower(value: number): number {
+  if (!Number.isFinite(value) || value <= 1) return 1;
+  if (Math.abs(value - 4 / 3) < 1e-4) return 2;
+  if (Math.abs(value - 1.5) < 1e-4) return 3;
+  return Math.min(4, Math.max(1, Math.round(value)));
+}
+
 export function evaluate(
   att: AttackerContext,
   fastMove: Move,
@@ -164,21 +189,48 @@ export function evaluate(
     ctx.bossDef,
     chargedSTAB * chargedEff * chargedWeather * chargedMega * ctx.sharedAtkMult
   );
-  // partyPower is the average multiplier on charged moves (2 = every one doubled).
-  const chargedDmg = chargedDmgBase * ctx.partyPower;
 
   const boss =
     precomputedBoss ??
-    bossPressure(ctx.bossAtk, att.defStat, att.pokemon.types, bossFast, bossCharged, ctx.weather, ctx.dodging);
+    bossPressure(
+      ctx.bossAtk,
+      att.defStat,
+      att.pokemon.types,
+      bossFast,
+      bossCharged,
+      ctx.weather,
+      ctx.dodging,
+      ctx.defTypes
+    );
   const dodgeTimeFraction = ctx.dodging ? Math.min(0.5, boss.chargedPerSec * BATTLE.dodgeSeconds) : 0;
-  const rates = attackerRates(fastMove, fastDmg, chargedMove, chargedDmg, boss.dps, dodgeTimeFraction);
+  const baseRates = attackerRates(fastMove, fastDmg, chargedMove, chargedDmgBase, boss.dps, dodgeTimeFraction);
+  const effectivePartyMult = computePartyPowerMultiplier(baseRates.fastPerSec, baseRates.chargedPerSec, ctx.partyPower);
+  const chargedDmg = chargedDmgBase * effectivePartyMult;
+  const rates = {
+    ...baseRates,
+    dps: baseRates.fastPerSec * fastDmg + baseRates.chargedPerSec * chargedDmg,
+  };
+
   const ttf = att.hp / Math.max(boss.dps, 0.01);
-  const tdo = rates.dps * ttf;
+  // Calibrated lifetime model: deduct expected unspent energy on faint (0.5 * CE; or full energy if < CE).
+  const ce = Math.max(1, chargedMove.energy || 50);
+  const fe = Math.max(0, fastMove.energy);
+  const fd = Math.max(0.1, fastMove.duration);
+  const cd = Math.max(0.1, chargedMove.duration);
+  const available = Math.max(0, 1 - dodgeTimeFraction);
+  const totalEnergy = ttf * (baseRates.fastPerSec * fe + baseRates.energyFromDamage);
+  const effectiveChargedCasts = totalEnergy < ce ? 0 : Math.max(0, (totalEnergy - 0.5 * ce) / ce);
+  const chargedTime = Math.min(ttf * available, effectiveChargedCasts * cd);
+  const effectiveFastCasts = Math.max(0, ttf * available - chargedTime) / fd;
+  const tdo = effectiveFastCasts * fastDmg + effectiveChargedCasts * chargedDmg;
+  const dps = ttf > 0 ? tdo / ttf : 0;
+  const edps = tdo / (ttf + BATTLE.avgLifeOverheadSeconds);
 
   return {
     fastDmg,
     chargedDmgBase,
     chargedDmg,
+    effectivePartyMult,
     fastEff,
     chargedEff,
     fastSTAB,
@@ -190,7 +242,8 @@ export function evaluate(
     boss,
     rates,
     dodgeTimeFraction,
-    dps: rates.dps,
+    dps,
+    edps,
     ttf,
     tdo,
   };
@@ -223,7 +276,7 @@ export function matchupContext(config: BattleConfig, defender: Pokemon): Matchup
   const adventureAtkMult = config.adventureEffect === 'blade' ? 1.1 : 1;
   const safeFriendship = Number.isFinite(config.friendship) ? Math.min(1.5, Math.max(1, config.friendship)) : 1;
   const safeMegaAlly = Number.isFinite(config.megaAllyBoost) ? Math.min(1.5, Math.max(1, config.megaAllyBoost)) : 1;
-  const safePartyPower = Number.isFinite(config.partyPower) ? Math.min(2, Math.max(1, config.partyPower)) : 1;
+  const safePartyPower = normalizePartyPower(config.partyPower);
   return {
     bossAtk: (defender.atk + 15) * tier.cpm * (config.bossShadow ? BATTLE.shadowAtkMult : 1),
     bossDef: (defender.def + 15) * tier.cpm,

@@ -27,7 +27,7 @@ export const MovesetRankingPanel: React.FC<MovesetRankingPanelProps> = ({
   onApplyMoveset,
 }) => {
   const t = TRANSLATIONS[locale];
-  const bestDps = rankings[0]?.dps || 1;
+  const bestEdps = rankings[0]?.edps || 1;
   const attackerName = localizePokemonName(attacker.name, locale);
   const defenderName = localizePokemonName(defender.name, locale);
 
@@ -62,7 +62,7 @@ export const MovesetRankingPanel: React.FC<MovesetRankingPanelProps> = ({
                 <th className="py-3 pr-3 w-10">#</th>
                 <th className="py-3 px-3">{t.colFast}</th>
                 <th className="py-3 px-3">{t.colCharged}</th>
-                <th className="py-3 px-3 text-right">DPS</th>
+                <th className="py-3 px-3 text-right">{t.raidV2.edpsLabel}</th>
                 <th className="py-3 px-3 text-right">{t.colBestPct}</th>
                 <th className="py-3 px-3 text-right">TDO</th>
                 <th className="py-3 px-3 text-right">TTW</th>
@@ -71,7 +71,7 @@ export const MovesetRankingPanel: React.FC<MovesetRankingPanelProps> = ({
             </thead>
             <tbody className="divide-y divide-slate-900/[0.05] dark:divide-white/[0.06] text-sm">
               {rankings.map((item, idx) => {
-                const relPct = (item.dps / bestDps) * 100;
+                const relPct = (item.edps / bestEdps) * 100;
                 return (
                   <tr
                     key={`${item.fastMove.id}-${item.chargedMove.id}`}
@@ -106,10 +106,18 @@ export const MovesetRankingPanel: React.FC<MovesetRankingPanelProps> = ({
                         {item.chargedSTAB > 1 && (
                           <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400">STAB</span>
                         )}
+                        {item.partyPowerShifted && (
+                          <span
+                            title={t.raidV2.partyPowerShiftTooltip}
+                            className="inline-flex items-center rounded-full border border-sky-500/30 bg-sky-500/12 px-2 py-0.5 text-[10px] font-bold text-sky-700 dark:text-sky-300"
+                          >
+                            {t.raidV2.partyPowerShiftBadge}
+                          </span>
+                        )}
                       </div>
                     </td>
                     <td className="py-3 px-3 text-right font-mono font-bold tabular-nums text-sky-600 dark:text-sky-400">
-                      {item.dps.toFixed(1)}
+                      {item.edps.toFixed(1)}
                     </td>
                     <td className="py-3 px-3 text-right font-mono text-xs tabular-nums text-slate-600 dark:text-slate-300">
                       {relPct.toFixed(1)}%

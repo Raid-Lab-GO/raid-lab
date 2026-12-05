@@ -13,7 +13,7 @@
 
 - Use the GitHub `main` branch as the integration baseline. Local `main` tracks `origin/main` directly.
 - Phases 0 through 5, automated WCAG 2.2 AA scanning (`@axe-core/playwright`), and the scheduled GitHub Actions runs (`data-refresh.yml`, `events-refresh.yml` and `weekly-digest.yml`) are verified and integrated.
-- Next up in [the roadmap](decisions/roadmap.md): **Phase 6 (Account Optimizer & ROI Copilot + Real-Lobby Raid Mechanics)**, followed by **Phase 7 (Max Battle Studio — Full Cycle & Max Particle ROI)**, and **Phase 8 (Actionable Search String Recipes, IV Vision Bridge & Offline Field PWA)**. Optional accounts and cloud sync remain deferred to **Phase 9**.
+- Next up in [the roadmap](decisions/roadmap.md): **Phase R2 (Authentic Visual Identity, Official Type Icons & Pokédex Redesign)**, followed by **Phase R3 (Shareable Lobby Planner & 30-Second Battle Protocol)**, **Phase R4 (Investment ROI Planner & Zero-Friction Box)**, **Phase R5 (Max Battle Tactical Studio)**, and **Phase R6 (Actionable Weekly Digest Portal & Offline Field PWA)**. Optional accounts and cloud sync remain deferred to **Phase 9**.
 - Start the next session from the Raid Lab repository root so ai-memory applies the `raid-lab/hiagoyanes-raid-lab` scope. See [AI memory](ai-memory.md) for capture and queue recovery.
 
 ## Deferred verification
@@ -47,3 +47,10 @@
 - Node 22 `pnpm run check` exited 0 with 179 tests, 97.74% line coverage, 3,531 static pages and a passing CSP build gate. Static inspection verified both guides, their reciprocal language links, sitemap entries and localized engine output.
 - The event feed dry run and digest generation exited 0. An empty event input exited 1 and preserved the committed snapshot. Digest tests cover the seven-day window, stale data, timestamp labels and Markdown escaping.
 - `pnpm run test:e2e` exited 1 before browser execution because the sandbox denies loopback. The final GitHub PR CI passed all eight scenarios, including the guide and event expiry regressions. The initial event refresh ([PR #7](https://github.com/hiagoyanes/raid-lab/pull/7)) and weekly digest ([PR #8](https://github.com/hiagoyanes/raid-lab/pull/8)) Actions runs were verified and merged on GitHub.
+
+## Phases R0 & R1 (Strategic Pivot Foundation & Hybrid Math Engine v2), 2026-12-04
+
+- Branch `feat/r0-r1-strategic-pivot-math-v2` implements the Blue Ocean positioning docs (`docs/PROJECT.md`, `docs/DECISIONS.md` ADRs 007–009, `docs/decisions/roadmap.md`), the 5-pillar tactical header (`PortalHeader.astro` with zero-JS `Database` menu), and the Hybrid Battle Engine v2 (`@raid-lab/engine`: ally-only Mega boost, Boss STAB, expected death energy loss, calibrated `eDPS` default sort, 18-fast-move Party Power 2–4 with moveset-shift badges, and deterministic seeded Monte Carlo discrete simulator in a Web Worker with inline calculation assumptions drawer).
+- `pnpm run check` exited 0: `lint:arch` (175 files), `tsc --noEmit`, `oxlint --deny-warnings` (177 files), `prettier --check`, `vitest run --coverage` (**193/193 tests**, 95.99% statements, 89.26% branches, 98.96% functions, 97.17% lines), and `astro build` (3,531 static pages, CSP build gate verified).
+- `node packages/data/scripts/build-data.mjs --offline --dry-run` exited 0 (346 moves, 1,754 Pokémon, 0 dangling refs).
+- `pnpm run test:e2e` exited 1 before launching tests because Playwright's Chromium headless shell binary is not installed in the local sandbox; verify in PR CI.

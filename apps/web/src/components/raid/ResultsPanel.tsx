@@ -14,6 +14,9 @@ import { TypeIcon } from '@raid-lab/ui';
 import { ShadowAuraIcon } from '@raid-lab/ui';
 import { RaidClockBar } from './RaidClockBar';
 import { FieldLabel } from '@raid-lab/ui';
+import { useMonteCarloWorker } from './useMonteCarloWorker';
+import { MonteCarloSummaryCard } from './MonteCarloSummaryCard';
+import { AssumptionsDrawer } from './AssumptionsDrawer';
 
 interface ResultsPanelProps {
   result: CalculationResult;
@@ -25,6 +28,7 @@ interface ResultsPanelProps {
 
 export const ResultsPanel: React.FC<ResultsPanelProps> = ({ result, config, locale, onPinComparison, justPinned }) => {
   const t = TRANSLATIONS[locale];
+  const { result: mcResult, isUpdating: mcUpdating } = useMonteCarloWorker(config, result.recommended, 200);
   const fastEffInfo = formatLocalizedEffectiveness(result.fastEff, locale);
   const chargedEffInfo = formatLocalizedEffectiveness(result.chargedEff, locale);
 
@@ -101,12 +105,12 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({ result, config, loca
       {/* 4-Column Hero KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-900/[0.07] dark:divide-white/[0.08] py-6 border-b border-slate-900/[0.07] dark:border-white/[0.08]">
         <div className="pb-4 lg:pb-0 lg:pr-6">
-          <FieldLabel label={t.dpsCycle} info={t.info.dps} />
+          <FieldLabel label={t.raidV2.edpsLabel} info={t.raidV2.edpsInfo} />
           <div className="mt-1 font-mono text-3xl sm:text-4xl font-bold tracking-tight tabular-nums text-sky-600 dark:text-sky-400">
-            {result.dps.toFixed(1)}
+            {result.edps.toFixed(1)}
           </div>
           <div className="mt-1 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
-            {result.cycleDmg.toFixed(0)} {t.dmgShort} / {result.cycleTime.toFixed(2)}s
+            DPS {result.dps.toFixed(1)} · {result.cycleDmg.toFixed(0)} {t.dmgShort} / {result.cycleTime.toFixed(2)}s
           </div>
         </div>
 
@@ -141,9 +145,11 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({ result, config, loca
         </div>
       </div>
 
-      {/* 300s Raid Clock Bar + Boss Weaknesses Row */}
+      {/* 300s Raid Clock Bar + Monte Carlo Summary + Boss Weaknesses Row */}
       <div className="py-5 border-b border-slate-900/[0.07] dark:border-white/[0.08] space-y-4">
         <RaidClockBar result={result} locale={locale} />
+        <MonteCarloSummaryCard mc={mcResult} isUpdating={mcUpdating} locale={locale} />
+        <AssumptionsDrawer config={config} mc={mcResult} locale={locale} />
 
         {hasWeaknesses && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
@@ -244,7 +250,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({ result, config, loca
           </span>
           <span aria-hidden="true">·</span>
           <span>
-            {t.partyShort}: {Number(config.partyPower.toFixed(2))}×
+            {t.partyShort}: {result.effectivePartyMult.toFixed(2)}×
           </span>
           {config.adventureEffect !== 'none' && (
             <>

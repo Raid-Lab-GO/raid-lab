@@ -124,11 +124,13 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
   );
 
   const bestScore = allCounters[0]
-    ? resolvedSort === 'dps'
-      ? allCounters[0].dps
-      : resolvedSort === 'tdo'
-        ? allCounters[0].tdo
-        : allCounters[0].er
+    ? resolvedSort === 'edps'
+      ? allCounters[0].edps
+      : resolvedSort === 'dps'
+        ? allCounters[0].dps
+        : resolvedSort === 'tdo'
+          ? allCounters[0].tdo
+          : allCounters[0].er
     : 1;
 
   const handleSave = (entry: TopCounterEntry) => {
@@ -167,8 +169,9 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
               <div className="flex items-center gap-1 rounded-[14px] bg-slate-900/[0.06] dark:bg-white/[0.07] p-1">
                 {(
                   [
-                    { id: 'er', label: t.sortEr },
+                    { id: 'edps', label: t.raidV2.edpsLabel },
                     { id: 'dps', label: t.sortDps },
+                    { id: 'er', label: t.sortEr },
                     { id: 'tdo', label: t.sortTdo },
                   ] as const
                 ).map((opt) => (
@@ -187,7 +190,7 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
                 ))}
               </div>
 
-              <InfoTip text={t.info.sortEr} label={t.sortEr} />
+              <InfoTip text={t.raidV2.edpsInfo} label={t.raidV2.edpsLabel} />
 
               {/* Level Segmented */}
               <div className="flex items-center gap-1 rounded-[14px] bg-slate-900/[0.06] dark:bg-white/[0.07] p-1">
@@ -286,8 +289,8 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
                   <th className="py-3 pr-2 w-10">#</th>
                   <th className="py-3 px-3">{t.colCounter}</th>
                   <th className="py-3 px-3">{t.colBestMoveset}</th>
+                  <th className="py-3 px-3 text-right">{t.raidV2.edpsLabel}</th>
                   <th className="py-3 px-3 text-right">DPS</th>
-                  <th className="py-3 px-3 text-right">{t.colEr}</th>
                   <th className="py-3 px-3 text-right">TDO</th>
                   <th className="py-3 px-3 text-right">TTW</th>
                   <th className="py-3 pl-3 text-right">{t.colActions}</th>
