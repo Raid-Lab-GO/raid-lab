@@ -49,6 +49,7 @@ const safeJsonLd = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : nu
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     {safeJsonLd && <script is:inline type="application/ld+json" set:html={safeJsonLd} />}
     <script is:inline src="/theme-init.js"></script>
+    <script is:inline defer src="/img-fallback.js"></script>
     {
       umamiWebsiteId && (
         <script

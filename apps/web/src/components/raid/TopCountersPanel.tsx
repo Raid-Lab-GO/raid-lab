@@ -160,8 +160,8 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
         aria-busy={isUpdating}
         className={`glass-panel relative z-10 p-6 sm:p-7 transition-opacity ${isUpdating ? 'opacity-70' : ''}`}
       >
-        {/* Controls Toolbar */}
-        <div className="flex flex-col gap-4 pb-5 border-b border-slate-900/[0.07] dark:border-white/[0.08]">
+        {/* Sticky Controls Toolbar (mobile-friendly quick filter switching) */}
+        <div className="sticky top-[68px] z-20 -mx-6 -mt-6 px-6 pt-5 pb-4 sm:-mx-7 sm:-mt-7 sm:px-7 sm:pt-6 rounded-t-[24px] bg-white/85 dark:bg-slate-900/85 backdrop-blur-md flex flex-col gap-4 border-b border-slate-900/[0.07] dark:border-white/[0.08]">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             {/* Sort & Level Segmented Controls */}
             <div className="flex flex-wrap items-center gap-3">

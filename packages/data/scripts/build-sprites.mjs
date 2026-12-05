@@ -32,7 +32,7 @@ const POKEMON_FILE = path.join(pkgRoot, 'src/pokemon.json');
 const REPO = 'PokeMiners/pogo_assets';
 const ASSET_DIR = ['Images', 'Pokemon - 256x256', 'Addressable Assets'];
 const PVPOKE_GM = 'https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/gamemaster.json';
-const SIZE = 256; // Native 256x256 resolution from PokeMiners Addressable Assets for crisp HD display across hero cards and 2x/3x Retina screens
+const SIZE = 160; // Trimmed 160x160 WebP icons for crisp dense lists/tables without bloating Git
 const CONCURRENCY = 16;
 
 // App id words that the asset files spell differently.
@@ -158,10 +158,12 @@ async function main() {
         });
         if (!res.ok) throw new Error(`${src}: HTTP ${res.status}`);
         const png = Buffer.from(await res.arrayBuffer());
-        const out = await sharp(png).resize(SIZE, SIZE, {
-          fit: 'contain',
-          background: { r: 0, g: 0, b: 0, alpha: 0 },
-        });
+        const out = await sharp(png)
+          .trim({ threshold: 10 })
+          .resize(SIZE, SIZE, {
+            fit: 'contain',
+            background: { r: 0, g: 0, b: 0, alpha: 0 },
+          });
         await out.webp({ quality: 82, alphaQuality: 90 }).toFile(path.join(stageDir, webp));
         if (++done % 200 === 0) console.log(`${done}/${files.length} icons`);
       });

@@ -40,5 +40,9 @@ export const raidV2StringsEN = {
       unlikely: 'Unlikely',
       loss: 'Estimated loss',
     },
+    dexFormsNav: 'Available forms',
+    dexDefenseMatrix: 'Type Defenses (18 Types)',
+    dexFastHalfSec: '0.5s · Fast',
+    dexNeutralLabel: '1×',
   },
 } as const;

@@ -1,5 +1,5 @@
 ---
-import { getPokemonSpriteUrls } from '@raid-lab/data';
+import { getPokemonArtworkUrls } from '@raid-lab/data';
 import {
   ALL_TYPES,
   computeCp,
@@ -25,9 +25,12 @@ interface Props {
 const { pokemon, locale } = Astro.props;
 const t = TRANSLATIONS[locale];
 const d = t.dexDetail;
+const v2 = t.raidV2;
 const altLocale = locale === 'pt' ? 'en' : 'pt';
 const displayName = localizePokemonName(pokemon.name, locale);
-const spriteUrl = getPokemonSpriteUrls(pokemon.id)[0] ?? '';
+const artworkUrls = getPokemonArtworkUrls(pokemon.id, pokemon.dex);
+const primaryArtworkUrl = artworkUrls[0] ?? '';
+const fallbackArtworkAttr = artworkUrls.slice(1).join('|');
 const eliteSet = new Set(pokemon.elite ?? []);
 const dexNumberLabel = formatDexNumber(pokemon.dex);
 const generationKey = getPokemonGeneration(pokemon.dex);
@@ -35,6 +38,17 @@ const generationLabel = t.dex.generations[generationKey];
 const primaryColor = TYPE_META[pokemon.types[0]]?.color ?? '#0284c7';
 const secondaryColor = TYPE_META[pokemon.types[1] ?? pokemon.types[0]]?.color ?? primaryColor;
 const family = getConnectedDexFamily(pokemon);
+const isShadow = pokemon.id.endsWith('_shadow');
+
+// Collect all forms sharing this National Pokédex number for PokémonDB-style top tabs.
+const formCandidates: Pokemon[] = [
+  ...family.stages.flat().filter((m) => m.dex === pokemon.dex),
+  ...family.megaEvolutions.filter((m) => m.dex === pokemon.dex),
+  ...family.alternateForms.filter((m) => m.dex === pokemon.dex),
+  ...family.shadowForms.filter((m) => m.dex === pokemon.dex),
+  pokemon,
+];
+const formTabs = Array.from(new Map(formCandidates.map((item) => [item.id, item])).values());
 
 const cpLevels = [
   { lv: 15, label: d.cpLv15 },
@@ -54,10 +68,14 @@ const typeEff = ALL_TYPES.map((atkType: PokemonType) => ({
   type: atkType,
   eff: getEffectiveness(atkType, pokemon.types),
 }));
-const doubleWeak = typeEff.filter((e) => e.eff >= 2.5);
-const singleWeak = typeEff.filter((e) => e.eff >= 1.5 && e.eff < 2.5);
-const singleResist = typeEff.filter((e) => e.eff <= 0.7 && e.eff > 0.45);
-const doubleResist = typeEff.filter((e) => e.eff <= 0.45);
+
+const formatEffBadge = (eff: number): { label: string; cls: string } => {
+  if (eff >= 2.5) return { label: '2.56×', cls: 'bg-rose-600 text-white font-extrabold' };
+  if (eff >= 1.5) return { label: '1.6×', cls: 'bg-amber-600 text-white font-bold' };
+  if (eff <= 0.45) return { label: '0.39×', cls: 'bg-emerald-700 text-white font-extrabold' };
+  if (eff <= 0.7) return { label: '0.625×', cls: 'bg-emerald-600/85 text-white font-bold' };
+  return { label: v2.dexNeutralLabel, cls: 'bg-slate-900/[0.06] dark:bg-white/[0.07] text-slate-500 dark:text-slate-400' };
+};
 
 const fastMoves = pokemon.quick.map((id) => MOVES_MAP[id]).filter(Boolean);
 const chargedMoves = pokemon.charged.map((id) => MOVES_MAP[id]).filter(Boolean);
@@ -78,7 +96,7 @@ const simAttackerHref = `/${locale}/raids${encodeSimHash({
   attackerId: pokemon.id,
   atkFastId: defaultFastId,
   atkChargedId: defaultChargedId,
-  atkShadow: pokemon.id.endsWith('_shadow'),
+  atkShadow: isShadow,
 })}`;
 const simBossHref = `/${locale}/raids${encodeSimHash({
   defenderId: pokemon.id,
@@ -86,7 +104,7 @@ const simBossHref = `/${locale}/raids${encodeSimHash({
   defType2: pokemon.types[1] ?? '',
   defFastId: defaultFastId,
   defChargedId: defaultChargedId,
-  bossShadow: pokemon.id.endsWith('_shadow'),
+  bossShadow: isShadow,
 })}`;
 ---
 
@@ -99,19 +117,19 @@ const simBossHref = `/${locale}/raids${encodeSimHash({
       <span class="font-mono font-bold tabular-nums">{dexNumberLabel} · {generationLabel}</span>
     </nav>
 
-    {/* Elemental Pokédex Hero Showcase */}
+    {/* PokémonDB + Official Pokédex Inspired 2-Column Hero */}
     <section
-      class="glass-panel relative overflow-hidden p-5 sm:p-8 flex flex-col gap-6 md:flex-row md:items-center md:justify-between"
+      class="glass-panel relative overflow-hidden p-5 sm:p-8 space-y-6"
       style={`border-top: 3px solid ${primaryColor};`}
     >
       <div
-        class="pointer-events-none absolute -left-12 -top-12 h-52 w-52 rounded-full opacity-20 blur-3xl"
+        class="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full opacity-20 blur-3xl"
         style={`background: radial-gradient(circle, ${primaryColor}, ${secondaryColor});`}
         aria-hidden="true"
       />
       <svg
         viewBox="0 0 100 100"
-        class="pointer-events-none absolute -right-8 -bottom-10 h-48 w-48 opacity-[0.05] dark:opacity-[0.07] text-slate-900 dark:text-white"
+        class="pointer-events-none absolute -right-8 -bottom-10 h-52 w-52 opacity-[0.05] dark:opacity-[0.07] text-slate-900 dark:text-white"
         aria-hidden="true"
       >
         <circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="8" />
@@ -120,94 +138,146 @@ const simBossHref = `/${locale}/raids${encodeSimHash({
         <circle cx="50" cy="50" r="14" fill="none" stroke="currentColor" stroke-width="8" />
       </svg>
 
-      <div class="relative z-10 flex min-w-0 items-center gap-4 sm:gap-6">
-        <div class="relative h-24 w-24 sm:h-32 sm:w-32 shrink-0 flex items-center justify-center rounded-3xl bg-white/60 dark:bg-white/[0.05] border border-slate-900/[0.08] dark:border-white/[0.1] p-2 shadow-inner">
+      {
+        formTabs.length > 1 && (
+          <nav aria-label={v2.dexFormsNav} class="relative z-10 flex flex-wrap items-center gap-1.5 pb-4 border-b border-slate-900/[0.07] dark:border-white/[0.08]">
+            {formTabs.map((form) => {
+              const active = form.id === pokemon.id;
+              return (
+                <a
+                  href={`/${locale}/dex/${form.id}/`}
+                  aria-current={active ? 'page' : undefined}
+                  class={`rounded-[12px] px-3 py-1.5 text-xs font-semibold transition-all ${
+                    active
+                      ? 'bg-sky-700 text-white shadow-xs'
+                      : 'glass-control text-slate-700 dark:text-slate-200 hover:bg-white/80 dark:hover:bg-white/10'
+                  }`}
+                >
+                  {localizePokemonName(form.name, locale)}
+                </a>
+              );
+            })}
+          </nav>
+        )
+      }
+
+      <div class="relative z-10 grid grid-cols-1 gap-6 md:grid-cols-[260px_1fr] md:items-center">
+        {/* Left: Prominent Official Artwork Showcase */}
+        <div class="mx-auto md:mx-0 relative flex h-56 w-56 sm:h-64 sm:w-64 items-center justify-center rounded-[28px] bg-white/60 dark:bg-white/[0.04] border border-slate-900/[0.08] dark:border-white/[0.1] p-4 shadow-inner">
           <div
-            class="pointer-events-none absolute inset-2 rounded-full opacity-25 blur-md"
-            style={`background-color: ${primaryColor};`}
+            class="pointer-events-none absolute inset-4 rounded-full opacity-25 blur-xl"
+            style={`background-color: ${isShadow ? '#9333EA' : primaryColor};`}
             aria-hidden="true"
           />
           <img
-            src={spriteUrl}
+            src={primaryArtworkUrl}
+            data-fallback-urls={fallbackArtworkAttr}
             alt={displayName}
-            width="120"
-            height="120"
+            width="240"
+            height="240"
             fetchpriority="high"
             decoding="async"
             referrerpolicy="no-referrer"
-            class="relative z-10 h-full w-full object-contain drop-shadow-[0_6px_14px_rgba(15,23,42,0.22)]"
+            class="relative z-10 h-full w-full object-contain drop-shadow-[0_10px_20px_rgba(15,23,42,0.28)]"
           />
         </div>
-        <div class="min-w-0 space-y-2.5">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="rounded-full bg-slate-900/[0.07] dark:bg-white/[0.1] px-2.5 py-0.5 font-mono text-xs font-extrabold tabular-nums text-slate-700 dark:text-slate-200">
-              {dexNumberLabel}
-            </span>
-            <span class="rounded-full bg-sky-500/12 border border-sky-500/25 px-2.5 py-0.5 text-[11px] font-bold text-sky-800 dark:text-sky-300">
-              {generationLabel}
-            </span>
+
+        {/* Right: Pokédex GO Identity, Base Stats & Tactical CTAs */}
+        <div class="min-w-0 space-y-4">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded-full bg-slate-900/[0.07] dark:bg-white/[0.1] px-2.5 py-0.5 font-mono text-xs font-extrabold tabular-nums text-slate-700 dark:text-slate-200">
+                {dexNumberLabel}
+              </span>
+              <span class="rounded-full bg-sky-500/12 border border-sky-500/25 px-2.5 py-0.5 text-[11px] font-bold text-sky-800 dark:text-sky-300">
+                {generationLabel}
+              </span>
+              {
+                !pokemon.released && (
+                  <span class="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 dark:text-amber-300">
+                    {t.unreleased}
+                  </span>
+                )
+              }
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight break-words text-slate-900 dark:text-white">
+              {displayName}
+            </h1>
+            <div class="flex flex-wrap items-center gap-3">
+              <TypeInlineList types={pokemon.types} iconSize={20} locale={locale} />
+              <span class="font-mono text-xs font-bold tabular-nums text-slate-600 dark:text-slate-300">
+                · {t.cp} 40: {cpLevels[cpLevels.length - 2].cp100.toLocaleString(t.numberLocale)} · {t.cp} 50:{' '}
+                {cpLevels[cpLevels.length - 1].cp100.toLocaleString(t.numberLocale)}
+              </span>
+            </div>
+          </div>
+
+          {/* Inline PokémonDB-style Base Stat Bars */}
+          <div class="space-y-2.5 pt-1">
             {
-              !pokemon.released && (
-                <span class="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 dark:text-amber-300">
-                  {t.unreleased}
-                </span>
-              )
+              [
+                { label: d.statAttack, val: pokemon.atk, color: 'bg-sky-500' },
+                { label: d.statDefense, val: pokemon.def, color: 'bg-indigo-500' },
+                { label: d.statStamina, val: pokemon.sta, color: 'bg-emerald-500' },
+              ].map((stat) => (
+                <div class="grid grid-cols-[100px_38px_1fr] items-center gap-2.5 text-xs">
+                  <span class="font-semibold text-slate-600 dark:text-slate-300">{stat.label}</span>
+                  <span class="font-mono font-bold tabular-nums text-right text-slate-900 dark:text-white">
+                    {stat.val}
+                  </span>
+                  <div class="h-2.5 rounded-full bg-slate-900/[0.08] dark:bg-white/[0.08] overflow-hidden">
+                    <div
+                      class={`h-full rounded-full ${stat.color}`}
+                      style={`width: ${Math.min(100, (stat.val / 400) * 100).toFixed(1)}%`}
+                    />
+                  </div>
+                </div>
+              ))
             }
           </div>
-          <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight break-words text-slate-900 dark:text-white">
-            {displayName}
-          </h1>
-          <div class="flex flex-wrap items-center gap-3">
-            <TypeInlineList types={pokemon.types} iconSize={18} locale={locale} />
-            <span class="font-mono text-xs font-bold tabular-nums text-slate-600 dark:text-slate-300">
-              · {t.cp} 50: {cpLevels[cpLevels.length - 1].cp100.toLocaleString(t.numberLocale)}
-            </span>
+
+          <div class="flex flex-wrap gap-2.5 pt-1">
+            <a
+              href={simAttackerHref}
+              class="rounded-[14px] bg-sky-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-sky-800 transition-colors"
+            >
+              {d.simAttacker}
+            </a>
+            <a
+              href={simBossHref}
+              class="glass-control px-4 py-2.5 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-white/80 dark:hover:bg-white/10"
+            >
+              {d.simBoss}
+            </a>
           </div>
         </div>
-      </div>
-
-      <div class="relative z-10 flex flex-wrap gap-2.5">
-        <a
-          href={simAttackerHref}
-          class="rounded-[14px] bg-sky-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-sky-800 transition-colors"
-        >
-          {d.simAttacker}
-        </a>
-        <a
-          href={simBossHref}
-          class="glass-control px-4 py-2.5 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-white/80 dark:hover:bg-white/10"
-        >
-          {d.simBoss}
-        </a>
       </div>
     </section>
 
-    <DexFamilySection {pokemon} {family} {locale} />
-
-    {/* Base Stats + 100% CP Table */}
-    <div class="grid gap-6 md:grid-cols-2">
+    {/* 18-Type Defense Matrix (PokémonDB style) + 100% IV CP Table */}
+    <div class="grid gap-6 lg:grid-cols-2">
       <section class="glass-panel min-w-0 p-6 space-y-4">
-        <h2 class="text-base font-bold text-slate-900 dark:text-white">{d.baseStatsTitle}</h2>
-        <div class="space-y-3">
+        <h2 class="text-base font-bold text-slate-900 dark:text-white">{v2.dexDefenseMatrix}</h2>
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
           {
-            [
-              { label: d.statAttack, val: pokemon.atk, color: 'bg-sky-500' },
-              { label: d.statDefense, val: pokemon.def, color: 'bg-indigo-500' },
-              { label: d.statStamina, val: pokemon.sta, color: 'bg-emerald-500' },
-            ].map((stat) => (
-              <div class="space-y-1">
-                <div class="flex justify-between text-xs font-semibold">
-                  <span class="text-slate-600 dark:text-slate-300">{stat.label}</span>
-                  <span class="font-mono tabular-nums text-slate-900 dark:text-white">{stat.val}</span>
+            typeEff.map((item) => {
+              const badge = formatEffBadge(item.eff);
+              const typeLabel = TYPE_NAMES[locale][item.type];
+              return (
+                <div
+                  class="flex flex-col items-center gap-1 rounded-[12px] border border-slate-900/[0.07] dark:border-white/[0.08] bg-white/45 dark:bg-white/[0.02] p-2 text-center"
+                  aria-label={`${typeLabel}: ${badge.label}`}
+                >
+                  <TypeIcon type={item.type} size={22} locale={locale} />
+                  <span class="text-[10px] font-semibold truncate w-full text-slate-700 dark:text-slate-300">
+                    {typeLabel}
+                  </span>
+                  <span class={`w-full rounded-md py-0.5 font-mono text-[10px] tabular-nums ${badge.cls}`}>
+                    {badge.label}
+                  </span>
                 </div>
-                <div class="h-2.5 rounded-full bg-slate-900/[0.08] dark:bg-white/[0.08] overflow-hidden">
-                  <div
-                    class={`h-full rounded-full ${stat.color}`}
-                    style={`width: ${Math.min(100, (stat.val / 400) * 100).toFixed(1)}%`}
-                  />
-                </div>
-              </div>
-            ))
+              );
+            })
           }
         </div>
       </section>
@@ -248,41 +318,14 @@ const simBossHref = `/${locale}/raids${encodeSimHash({
       </section>
     </div>
 
-    {/* Defensive Matchups */}
-    <section class="glass-panel p-6 space-y-4">
-      <h2 class="text-base font-bold text-slate-900 dark:text-white">{d.matchupsTitle}</h2>
-      <div class="grid gap-4 sm:grid-cols-2">
-        {
-          [
-            { title: d.doubleWeak, items: doubleWeak },
-            { title: d.singleWeak, items: singleWeak },
-            { title: d.singleResist, items: singleResist },
-            { title: d.doubleResist, items: doubleResist },
-          ]
-            .filter((group) => group.items.length > 0)
-            .map((group) => (
-              <div class="space-y-2">
-                <h3 class="text-xs font-semibold text-slate-500 dark:text-slate-400">{group.title}</h3>
-                <div class="flex flex-wrap gap-1.5">
-                  {group.items.map((item) => (
-                    <span class="glass-control inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold text-slate-800 dark:text-slate-100">
-                      <TypeIcon type={item.type} size={14} locale={locale} />
-                      <span>{TYPE_NAMES[locale][item.type]}</span>
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))
-        }
-      </div>
-    </section>
+    <DexFamilySection {pokemon} {family} {locale} />
 
-    {/* Movepool */}
+    {/* Movepool with 0.5s Fast-Move / Party Power indicator */}
     <div class="grid gap-6 md:grid-cols-2">
       {
         [
-          { title: d.fastMovesTitle, list: fastMoves },
-          { title: d.chargedMovesTitle, list: chargedMoves },
+          { title: d.fastMovesTitle, list: fastMoves, isFast: true },
+          { title: d.chargedMovesTitle, list: chargedMoves, isFast: false },
         ].map((group) => (
           <section class="glass-panel min-w-0 p-6 space-y-3">
             <h2 class="text-base font-bold text-slate-900 dark:text-white">{group.title}</h2>
@@ -300,6 +343,11 @@ const simBossHref = `/${locale}/raids${encodeSimHash({
                       {isElite && (
                         <span class="rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
                           {d.legacyBadge}
+                        </span>
+                      )}
+                      {group.isFast && move.duration <= 0.5 && (
+                        <span class="rounded-md bg-sky-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-sky-700 dark:text-sky-300">
+                          {v2.dexFastHalfSec}
                         </span>
                       )}
                     </div>

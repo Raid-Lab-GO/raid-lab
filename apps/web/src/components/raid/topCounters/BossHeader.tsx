@@ -52,8 +52,10 @@ export const TopCountersBossHeader: React.FC<TopCountersBossHeaderProps> = ({
               pokemonId={defender.id}
               name={defenderName}
               primaryType={defTypes[0]}
-              size={76}
+              size={84}
               isShadow={config.bossShadow}
+              variant="artwork"
+              dex={defender.dex}
             />
           </div>
           <div className="min-w-0">

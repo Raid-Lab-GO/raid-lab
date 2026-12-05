@@ -1,6 +1,6 @@
 // Pokémon icon with fallbacks: the local WebP first, then Pokémon Showdown, then a type-coloured placeholder.
 import React, { useMemo, useState } from 'react';
-import { getPokemonSpriteUrls } from '@raid-lab/data';
+import { getPokemonArtworkUrls, getPokemonSpriteUrls } from '@raid-lab/data';
 import type { PokemonType } from '@raid-lab/engine/types';
 import { TYPE_META } from './TypeIcon';
 import { MegaHelixIcon, ShadowAuraIcon } from './GameIcons';
@@ -12,6 +12,9 @@ interface PokemonIconProps {
   size?: number;
   isShadow?: boolean;
   showBadges?: boolean;
+  /** 'icon' prioritizes fast local WebP for lists/tables; 'artwork' prioritizes HD Official Artwork for hero showcases. */
+  variant?: 'icon' | 'artwork';
+  dex?: number;
   className?: string;
 }
 
@@ -22,9 +25,14 @@ export const PokemonIcon: React.FC<PokemonIconProps> = ({
   size = 56,
   isShadow = false,
   showBadges = true,
+  variant = 'icon',
+  dex,
   className = '',
 }) => {
-  const urls = useMemo(() => getPokemonSpriteUrls(pokemonId), [pokemonId]);
+  const urls = useMemo(
+    () => (variant === 'artwork' ? getPokemonArtworkUrls(pokemonId, dex) : getPokemonSpriteUrls(pokemonId)),
+    [pokemonId, variant, dex]
+  );
   // Which fallback URL failed last, per Pokémon: a new pokemonId starts again
   // from the local icon on its very first render, not one render later.
   const [failed, setFailed] = useState({ id: pokemonId, index: 0 });

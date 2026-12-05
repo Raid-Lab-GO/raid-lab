@@ -40,5 +40,9 @@ export const raidV2StringsPT = {
       unlikely: 'Pouco provável',
       loss: 'Derrota estimada',
     },
+    dexFormsNav: 'Formas disponíveis',
+    dexDefenseMatrix: 'Matriz Defensiva (18 Tipos)',
+    dexFastHalfSec: '0,5s · Rápido',
+    dexNeutralLabel: '1×',
   },
 } as const;

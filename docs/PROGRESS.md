@@ -54,3 +54,10 @@
 - `pnpm run check` exited 0: `lint:arch` (175 files), `tsc --noEmit`, `oxlint --deny-warnings` (177 files), `prettier --check`, `vitest run --coverage` (**193/193 tests**, 95.99% statements, 89.26% branches, 98.96% functions, 97.17% lines), and `astro build` (3,531 static pages, CSP build gate verified).
 - `node packages/data/scripts/build-data.mjs --offline --dry-run` exited 0 (346 moves, 1,754 Pokémon, 0 dangling refs).
 - `pnpm run test:e2e` exited 1 before launching tests because Playwright's Chromium headless shell binary is not installed in the local sandbox; verify in PR CI.
+
+## Phase R2 (Official GO Type Emblems, Two-Tier HD Artwork & Pokédex Redesign), 2026-12-05
+
+- Branch `feat/r2-official-icons-hd-artwork-dex` replaces all 18 hand-drawn type glyphs in `packages/ui/src/icons/TypeIcon.tsx` with faithful vector versions of the official Pokémon GO circular type emblems and palette, adds the two-tier HD Official Artwork resolver (`getPokemonArtworkUrls` + configurable `OFFICIAL_ARTWORK_BASE_URL` in `packages/data/src/localSprites.ts` + trimmed `160×160` sprite pipeline in `build-sprites.mjs`), updates `_headers` CSP (`https://raw.githubusercontent.com`) with a Zero-JS CSP-safe fallback (`/img-fallback.js`), redesigns `/dex/[id]` (`DexDetail.astro`) in a 2-column PokémonDB/Official Pokédex layout adapted for Pokémon GO (top form tabs, large 240px HD artwork, inline base stat bars, compact 18-type defense matrix, `0.5s` fast move tags), and makes the Top Counters filter bar sticky on mobile.
+- `pnpm run check` exited 0 (`lint:arch`, `tsc`, `oxlint`, `prettier`, `vitest run --coverage` with 196/196 tests passing, and `astro build` 3,531 static pages + CSP build gate verified).
+- `node packages/data/scripts/build-data.mjs --offline --dry-run` exited 0.
+- `pnpm run test:e2e` remains unverified locally (Chromium headless shell not installed in sandbox; verify in PR CI).
