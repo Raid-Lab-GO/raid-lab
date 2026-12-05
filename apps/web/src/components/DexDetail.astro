@@ -70,11 +70,11 @@ const typeEff = ALL_TYPES.map((atkType: PokemonType) => ({
 }));
 
 const formatEffBadge = (eff: number): { label: string; cls: string } => {
-  if (eff >= 2.5) return { label: '2.56×', cls: 'bg-rose-600 text-white font-extrabold' };
-  if (eff >= 1.5) return { label: '1.6×', cls: 'bg-amber-600 text-white font-bold' };
-  if (eff <= 0.45) return { label: '0.39×', cls: 'bg-emerald-700 text-white font-extrabold' };
-  if (eff <= 0.7) return { label: '0.625×', cls: 'bg-emerald-600/85 text-white font-bold' };
-  return { label: v2.dexNeutralLabel, cls: 'bg-slate-900/[0.06] dark:bg-white/[0.07] text-slate-500 dark:text-slate-400' };
+  if (eff >= 2.5) return { label: '2.56×', cls: 'bg-rose-700 text-white font-extrabold' };
+  if (eff >= 1.5) return { label: '1.6×', cls: 'bg-amber-700 text-white font-bold' };
+  if (eff <= 0.45) return { label: '0.39×', cls: 'bg-emerald-800 text-white font-extrabold' };
+  if (eff <= 0.7) return { label: '0.625×', cls: 'bg-emerald-700 text-white font-bold' };
+  return { label: v2.dexNeutralLabel, cls: 'bg-slate-900/[0.06] dark:bg-white/[0.07] text-slate-700 dark:text-slate-300' };
 };
 
 const fastMoves = pokemon.quick.map((id) => MOVES_MAP[id]).filter(Boolean);
