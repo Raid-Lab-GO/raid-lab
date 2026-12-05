@@ -1,11 +1,12 @@
 import React, { useRef, useState } from 'react';
 import { TRANSLATIONS, type Locale } from '@raid-lab/i18n';
 import { IvVisionPanel } from './IvVisionPanel';
+import { InvestmentRoiPanel } from './InvestmentRoiPanel';
 import { PowerUpPanel } from './PowerUpPanel';
 import { PvpRankPanel } from './PvpRankPanel';
 import { SearchStringPanel } from './SearchStringPanel';
 
-type ToolTab = 'pvp' | 'search' | 'powerup' | 'vision';
+type ToolTab = 'pvp' | 'search' | 'powerup' | 'vision' | 'roi';
 
 export const ToolsWorkbench: React.FC<{ locale: Locale }> = ({ locale }) => {
   const t = TRANSLATIONS[locale];
@@ -18,6 +19,7 @@ export const ToolsWorkbench: React.FC<{ locale: Locale }> = ({ locale }) => {
     { id: 'search', label: t.tools.tabSearch },
     { id: 'powerup', label: t.tools.tabPowerUp },
     { id: 'vision', label: t.tools.tabVision },
+    { id: 'roi', label: t.roi.tabLabel },
   ];
 
   const handleTabKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -82,6 +84,7 @@ export const ToolsWorkbench: React.FC<{ locale: Locale }> = ({ locale }) => {
             }}
           />
         )}
+        {tab === 'roi' && <InvestmentRoiPanel locale={locale} />}
       </div>
     </section>
   );

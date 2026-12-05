@@ -1,6 +1,8 @@
 import { eventsStringsPT } from './events/strings.pt';
 import { raidV2StringsPT } from './raidV2/strings.pt';
 import { lobbyStringsPT } from './lobby/strings.pt';
+import { dexDetailStringsPT } from './dexDetail/strings.pt';
+import { roiStringsPT } from './roi/strings.pt';
 // Portuguese (pt-BR) UI strings. Use the game's own pt-BR terms (see AGENTS.md).
 import type { WeatherCondition } from '@raid-lab/engine/types';
 
@@ -462,37 +464,6 @@ export const PT_STRINGS = {
   ...eventsStringsPT,
   ...raidV2StringsPT,
   ...lobbyStringsPT,
-  dexDetail: {
-    cpLv15: 'Pesquisa (Nv. 15)',
-    cpLv20: 'Reide / Ovo (Nv. 20)',
-    cpLv25: 'Reide Clima (Nv. 25)',
-    cpLv30: 'Selvagem Máx (Nv. 30)',
-    cpLv35: 'Selvagem Clima (Nv. 35)',
-    cpLv40: 'Nível 40',
-    cpLv50: 'Nível 50',
-    simAttacker: 'Simular como Atacante',
-    simBoss: 'Simular como Chefe',
-    baseStatsTitle: 'Atributos Base',
-    statAttack: 'Ataque',
-    statDefense: 'Defesa',
-    statStamina: 'PS (Stamina)',
-    maxCpTitle: 'Tabela de PC Máximo (100% IV)',
-    contextCol: 'Contexto',
-    matchupsTitle: 'Fraquezas e Resistências',
-    doubleWeak: 'Fraqueza Dupla (2.56×)',
-    singleWeak: 'Fraqueza (1.6×)',
-    singleResist: 'Resiste (0.625×)',
-    doubleResist: 'Resiste Duplo (0.39×)',
-    fastMovesTitle: 'Ataques Ágeis',
-    chargedMovesTitle: 'Ataques Carregados',
-    legacyBadge: 'Legado',
-    evolutionChainTitle: 'Linha Evolutiva',
-    stageLabel: (n: number) => `Estágio ${n}`,
-    candyCost: (n: number) => `${n} Doces`,
-    tradeFreeLabel: 'Troca: 0 Doces',
-    alternateFormsTitle: 'Formas Regionais & Alternativas',
-    megaFormsTitle: 'Transformações Mega & Primitivas',
-    shadowVariantsTitle: 'Variante Sombrosa',
-    currentEntryBadge: 'Atual',
-  },
+  ...dexDetailStringsPT,
+  ...roiStringsPT,
 } as const;

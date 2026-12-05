@@ -4,7 +4,7 @@ import { BrandPokeballIcon } from '@raid-lab/ui';
 
 interface Props {
   locale: 'pt' | 'en';
-  active: 'home' | 'raids' | 'dex' | 'moves' | 'types' | 'tools' | 'events' | 'max';
+  active: 'home' | 'raids' | 'dex' | 'moves' | 'types' | 'tools' | 'events' | 'max' | 'roi';
   altHref: string;
 }
 
@@ -15,7 +15,7 @@ const primaryLinks = [
   { id: 'home', href: `/${locale}/`, label: t.raidV2.navWeek },
   { id: 'raids', href: `/${locale}/raids`, label: t.portal.navRaids },
   { id: 'max', href: `/${locale}/max`, label: t.maxLab.nav },
-  { id: 'tools', href: `/${locale}/tools`, label: t.portal.navTools },
+  { id: 'roi', href: `/${locale}/roi`, label: t.roi.navRoiBox },
 ] as const;
 
 const referenceLinks = [
@@ -23,9 +23,11 @@ const referenceLinks = [
   { id: 'moves', href: `/${locale}/moves`, label: t.portal.navMoves },
   { id: 'types', href: `/${locale}/types`, label: t.portal.navTypes },
   { id: 'events', href: `/${locale}/events`, label: t.events.nav },
+  { id: 'tools', href: `/${locale}/tools`, label: t.portal.navTools },
 ] as const;
 
-const isReferenceActive = active === 'dex' || active === 'moves' || active === 'types' || active === 'events';
+const isReferenceActive =
+  active === 'dex' || active === 'moves' || active === 'types' || active === 'events' || active === 'tools';
 ---
 
 <header class="sticky top-0 z-50 px-3 pt-3 sm:px-6 lg:px-8">

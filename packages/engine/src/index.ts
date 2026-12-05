@@ -19,3 +19,4 @@ export * from './maxFight';
 export * from './dexFamily';
 export * from './monteCarlo';
 export * from './lobbyPlanner';
+export * from './investmentRoi';

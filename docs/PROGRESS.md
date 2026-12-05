@@ -68,3 +68,10 @@
 - `pnpm run check` exited 0 (`lint:arch` 184 files, `tsc`, `oxlint`, `prettier`, `vitest run --coverage` with **201/201 tests**, 96.06% statements, 88.89% branches, 99.02% functions, 97.32% lines, and `astro build` 3,531 static pages + CSP build gate verified).
 - `node packages/data/scripts/build-data.mjs --offline --dry-run` exited 0.
 - `pnpm run test:e2e` remains unverified locally (Chromium headless shell not installed in sandbox; verify in PR CI).
+
+## Phase R4 (Investment ROI Planner, Dedicated `/roi` Route & Zero-Friction Box Utilities), 2026-12-05
+
+- Branch `feat/r4-roi-planner-and-box` adds the pure Investment ROI engine (`packages/engine/src/investmentRoi.ts` + `investmentRoi.test.ts`: 19-boss T5 benchmark Meta Coverage Index, Lv. 30→40 vs. 40→50 Stardust/Candy/XL efficiency comparison, and Elite TM marginal eDPS delta), language-independent `buildLobbySearchString` (`searchStrings.ts`), dedicated bilingual `/pt/roi` and `/en/roi` pages (`InvestmentRoiPanel.tsx`, promoted to the 4th tactical pillar in `PortalHeader.astro`), a 5th `ROI` tab in `ToolsWorkbench.tsx` (preserving `pvp -> search -> powerup` order for E2E), and the Zero-Friction Box utility bar (`BoxUtilityBar.tsx` + `boxJson.ts` + `boxJson.test.ts` for 1-click lobby search strings and local JSON export/import).
+- `pnpm run check` exited 0 (`lint:arch`, `tsc`, `oxlint`, `prettier`, `vitest run --coverage` with **206/206 tests**, 96.08% statements, 88.39% branches, 99.06% functions, 97.48% lines, and `astro build` 3,533 static pages + CSP build gate verified).
+- `node packages/data/scripts/build-data.mjs --offline --dry-run` exited 0.
+- `pnpm run test:e2e` remains unverified locally (Chromium headless shell not installed in sandbox; verify in PR CI).
