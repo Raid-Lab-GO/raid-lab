@@ -12,6 +12,7 @@ import {
 } from '@raid-lab/engine';
 import { TRANSLATIONS, TYPE_NAMES, type Locale } from '@raid-lab/i18n';
 import { FieldLabel, GlassSelect, PokemonIcon, TypeIcon } from '@raid-lab/ui';
+import { BattleProtocolCard } from '../raid/BattleProtocolCard';
 
 type PlannerMove = Pick<Move, 'id' | 'power' | 'duration'> & { label: string; type: PokemonType };
 
@@ -206,6 +207,7 @@ export function MaxPlanner({
         ))}
       </section>
       <SoloScenario key={boss.id} locale={locale} boss={boss} party={party} attacks={attacks} />
+      <BattleProtocolCard mode="max" locale={locale} />
     </div>
   );
 }

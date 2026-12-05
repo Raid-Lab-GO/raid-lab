@@ -4,7 +4,7 @@ import { ArrowLeftRight, Check, Link2, Moon, RotateCcw, Sun } from 'lucide-react
 import { TRANSLATIONS, type Locale } from '@raid-lab/i18n';
 import { BrandPokeballIcon } from '@raid-lab/ui';
 
-export type ActiveTab = 'simulator' | 'topCounters' | 'team' | 'ranking' | 'compare' | 'method';
+export type ActiveTab = 'simulator' | 'topCounters' | 'lobby' | 'team' | 'ranking' | 'compare' | 'method';
 
 export interface AppTab {
   id: ActiveTab;

@@ -1,5 +1,6 @@
 import { eventsStringsPT } from './events/strings.pt';
 import { raidV2StringsPT } from './raidV2/strings.pt';
+import { lobbyStringsPT } from './lobby/strings.pt';
 // Portuguese (pt-BR) UI strings. Use the game's own pt-BR terms (see AGENTS.md).
 import type { WeatherCondition } from '@raid-lab/engine/types';
 
@@ -460,6 +461,7 @@ export const PT_STRINGS = {
   },
   ...eventsStringsPT,
   ...raidV2StringsPT,
+  ...lobbyStringsPT,
   dexDetail: {
     cpLv15: 'Pesquisa (Nv. 15)',
     cpLv20: 'Reide / Ovo (Nv. 20)',

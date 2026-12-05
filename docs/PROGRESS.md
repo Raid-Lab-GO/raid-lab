@@ -61,3 +61,10 @@
 - `pnpm run check` exited 0 (`lint:arch`, `tsc`, `oxlint`, `prettier`, `vitest run --coverage` with 196/196 tests passing, and `astro build` 3,531 static pages + CSP build gate verified).
 - `node packages/data/scripts/build-data.mjs --offline --dry-run` exited 0.
 - `pnpm run test:e2e` remains unverified locally (Chromium headless shell not installed in sandbox; verify in PR CI).
+
+## Phase R3 (Shareable Lobby Planner, Canvas Share Card & 30-Second Battle Protocol), 2026-12-05
+
+- Branch `feat/r3-lobby-planner-protocol` adds the pure real-group Lobby Planner engine (`packages/engine/src/lobbyPlanner.ts` + `lobbyPlanner.test.ts`), Base64URL `#l=` shareable URL contract (`lobbyUrl.ts` + `lobbyUrl.test.ts`), 100% client-side HTML5 Canvas PNG Share Card generator for WhatsApp/Discord (`lobbyShareCard.ts`), the bilingual `Lobby` tab in `RaidApp.tsx` (at index 2, preserving `topCounters` at index 1 for E2E), and the 30-Second Battle Protocol card (`BattleProtocolCard.tsx`) on Super Mega (T7), Shadow Raids, and Max Battles.
+- `pnpm run check` exited 0 (`lint:arch` 184 files, `tsc`, `oxlint`, `prettier`, `vitest run --coverage` with **201/201 tests**, 96.06% statements, 88.89% branches, 99.02% functions, 97.32% lines, and `astro build` 3,531 static pages + CSP build gate verified).
+- `node packages/data/scripts/build-data.mjs --offline --dry-run` exited 0.
+- `pnpm run test:e2e` remains unverified locally (Chromium headless shell not installed in sandbox; verify in PR CI).

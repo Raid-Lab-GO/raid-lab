@@ -1,5 +1,6 @@
 import { eventsStringsEN } from './events/strings.en';
 import { raidV2StringsEN } from './raidV2/strings.en';
+import { lobbyStringsEN } from './lobby/strings.en';
 // English UI strings. Keep the keys in step with strings.pt.ts.
 import type { WeatherCondition } from '@raid-lab/engine/types';
 
@@ -458,6 +459,7 @@ export const EN_STRINGS = {
   },
   ...eventsStringsEN,
   ...raidV2StringsEN,
+  ...lobbyStringsEN,
   dexDetail: {
     cpLv15: 'Research (Lv. 15)',
     cpLv20: 'Raid / Egg (Lv. 20)',

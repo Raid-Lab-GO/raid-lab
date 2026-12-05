@@ -1,6 +1,6 @@
 // Simulator tab results: DPS, TDO, time to win, trainers needed and the damage breakdown.
 import React from 'react';
-import { BookmarkPlus, CheckCircle2, Info, Users } from 'lucide-react';
+import { BookmarkPlus, CheckCircle2, Users } from 'lucide-react';
 import type { BattleConfig, CalculationResult } from '@raid-lab/engine/types';
 import {
   formatLocalizedEffectiveness,
@@ -11,12 +11,12 @@ import {
 } from '@raid-lab/i18n';
 import { PokemonIcon } from '@raid-lab/ui';
 import { TypeIcon } from '@raid-lab/ui';
-import { ShadowAuraIcon } from '@raid-lab/ui';
 import { RaidClockBar } from './RaidClockBar';
 import { FieldLabel } from '@raid-lab/ui';
 import { useMonteCarloWorker } from './useMonteCarloWorker';
 import { MonteCarloSummaryCard } from './MonteCarloSummaryCard';
 import { AssumptionsDrawer } from './AssumptionsDrawer';
+import { BattleProtocolCard } from './BattleProtocolCard';
 
 interface ResultsPanelProps {
   result: CalculationResult;
@@ -266,23 +266,8 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({ result, config, loca
           </span>
         </div>
 
-        {config.raidTier === '7' && (
-          <div className="mt-1 flex items-start gap-2.5 rounded-[16px] border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-900 dark:text-amber-200">
-            <Info size={16} className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" />
-            <p>
-              <strong>{t.superMegaNoteTitle}</strong> {t.superMegaNoteBody}
-            </p>
-          </div>
-        )}
-
-        {config.bossShadow && (
-          <div className="mt-1 flex items-start gap-2.5 rounded-[16px] border border-purple-500/30 bg-purple-500/10 px-4 py-3 text-xs text-purple-950 dark:text-purple-200">
-            <ShadowAuraIcon size={16} className="mt-0.5 shrink-0" />
-            <p>
-              <strong>{t.shadowRaidNoteTitle}</strong> {t.shadowRaidNoteBody}
-            </p>
-          </div>
-        )}
+        {config.raidTier === '7' && <BattleProtocolCard mode="superMega" locale={locale} />}
+        {config.bossShadow && <BattleProtocolCard mode="shadow" locale={locale} />}
       </div>
     </section>
   );

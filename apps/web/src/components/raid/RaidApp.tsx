@@ -26,6 +26,8 @@ import { ResultsPanel } from './ResultsPanel';
 import { MovesetRankingPanel } from './MovesetRankingPanel';
 import { ComparePanel } from './ComparePanel';
 import { TopCountersPanel } from './TopCountersPanel';
+import { LobbyPlannerPanel } from './lobby/LobbyPlannerPanel';
+import { hasLobbyHash } from './lobby/lobbyUrl';
 import { TeamPanel } from './TeamPanel';
 import { MethodPanel } from './MethodPanel';
 import {
@@ -51,7 +53,9 @@ export interface RaidAppProps {
 
 export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, privacyHref }: RaidAppProps = {}) {
   const [config, setConfig] = useState<BattleConfig>(() => loadInitialConfig(DEFAULT_CONFIG));
-  const [activeTab, setActiveTab] = useState<ActiveTab>('simulator');
+  const [activeTab, setActiveTab] = useState<ActiveTab>(() =>
+    typeof window !== 'undefined' && hasLobbyHash(window.location.hash) ? 'lobby' : 'simulator'
+  );
   const [snapshots, setSnapshots] = useState<ComparisonSnapshot[]>(() =>
     loadSnapshots(DEFAULT_CONFIG).flatMap((snap) => {
       const res = calculateRaidBattle(snap.config);
@@ -255,6 +259,7 @@ export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, pri
   const tabs: AppTab[] = [
     { id: 'simulator', label: t.navSimulator, short: t.navSimulator },
     { id: 'topCounters', label: t.navTopCounters, short: t.navTopCountersShort },
+    { id: 'lobby', label: t.lobby.navLobby, short: t.lobby.navLobbyShort },
     {
       id: 'team',
       label: savedTeam.length > 0 ? `${t.navTeam} (${savedTeam.length})` : t.navTeam,
@@ -364,6 +369,8 @@ export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, pri
           />
         )}
 
+        {activeTab === 'lobby' && <LobbyPlannerPanel config={config} savedTeam={savedTeam} locale={locale} />}
+
         {activeTab === 'team' && (
           <TeamPanel
             team={savedTeam}
@@ -453,7 +460,7 @@ export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, pri
             </span>
           </button>
         )}
-        <nav aria-label="Primary navigation" className="glass-bar grid grid-cols-6 gap-0.5 rounded-[18px] p-1">
+        <nav aria-label="Primary navigation" className="glass-bar grid grid-cols-7 gap-0.5 rounded-[18px] p-1">
           {tabs.map((tab) => (
             <button
               key={tab.id}
