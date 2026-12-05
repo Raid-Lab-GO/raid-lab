@@ -4,6 +4,7 @@ import { lobbyStringsEN } from './lobby/strings.en';
 import { dexDetailStringsEN } from './dexDetail/strings.en';
 import { roiStringsEN } from './roi/strings.en';
 import { maxStudioStringsEN } from './maxStudio/strings.en';
+import { weeklyStringsEN } from './weekly/strings.en';
 // English UI strings. Keep the keys in step with strings.pt.ts.
 import type { WeatherCondition } from '@raid-lab/engine/types';
 
@@ -466,4 +467,5 @@ export const EN_STRINGS = {
   ...dexDetailStringsEN,
   ...roiStringsEN,
   ...maxStudioStringsEN,
+  ...weeklyStringsEN,
 } as const;

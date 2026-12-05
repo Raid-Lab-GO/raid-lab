@@ -82,3 +82,10 @@
 - `pnpm run check` exited 0 (`lint:arch` 201 files, `tsc`, `oxlint`, `prettier`, `vitest run --coverage` with **210/210 tests**, and `astro build` 3,533 static pages + CSP build gate verified).
 - `node packages/data/scripts/build-data.mjs --offline --dry-run` exited 0.
 - `pnpm run test:e2e` remains unverified locally (Chromium headless shell not installed in sandbox; verify in PR CI).
+
+## Phase R6 (Actionable Weekly Plan & Offline-First Field PWA), 2026-12-05
+
+- Branch `feat/r6-weekly-plan-and-pwa` completes the R0–R6 Strategic Pivot roadmap: adds the pure Weekly Action Plan engine (`packages/engine/src/weeklyPlan.ts` + `weeklyPlan.test.ts`: Free vs. Premium Pass verdicts and 1-click weekly counter Search String), enriches `HubHome.astro` with pass verdict pills and a Zero-JS CSP-safe 1-click copy bar (`/copy-string.js`), upgrades `scripts/build-weekly-digest.mjs` with an Active Raid Rotation summary, and ships the Offline-First Field PWA (`manifest.webmanifest`, `sw.js`, `pwa-register.js`).
+- `pnpm run check` exited 0 (`lint:arch`, `tsc`, `oxlint`, `prettier`, `vitest run --coverage` with **213/213 tests**, 96.24% statements, 88.34% branches, 99.11% functions, 97.63% lines, and `astro build` 3,533 static pages + CSP build gate verified).
+- `node packages/data/scripts/build-data.mjs --offline --dry-run` exited 0.
+- `pnpm run test:e2e` remains unverified locally (Chromium headless shell not installed in sandbox; verify in PR CI).

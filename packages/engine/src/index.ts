@@ -21,3 +21,4 @@ export * from './monteCarlo';
 export * from './lobbyPlanner';
 export * from './investmentRoi';
 export * from './maxStudio';
+export * from './weeklyPlan';
